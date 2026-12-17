@@ -13,16 +13,16 @@ Original viewer code and developer documentation are MIT licensed. The anatomy m
 
 ## 动作图示
 
-本项目编写了 58 个动作的中文说明，其中 36 个动作使用本项目绘制的图示，22 个使用 Workout Guide 的图示。中文动作说明、自绘图和下列改编图均按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。
+本项目编写了 58 个动作的中文说明，其中 38 个动作使用本项目绘制的图示，20 个使用 Workout Guide 的图示。中文动作说明、自绘图和下列改编图均按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。
 
 每条动作记录的 `source` 和 `url` 列出动作说明参考的机构和原文链接。带有 `frames` 的记录使用 Workout Guide 图示，编号按网页展示顺序排列。
 
 | 身体部位 | 动作说明与逐项参考资料 | 本项目绘制的图示 |
 | --- | --- | --- |
 | 头颈、胸腹 | [upper-body.json](src/exercises/upper-body.json) | [upper-body.svg](src/illustrations/upper-body.svg) |
-| 肩背 | [shoulder.json](src/exercises/shoulder.json) | [肩颈及上背拉伸图](src/illustrations/stretches.svg)、[弹力带肩外旋图](src/illustrations/rotation.svg) |
+| 肩背 | [shoulder.json](src/exercises/shoulder.json) | [肩颈及上背拉伸图](src/illustrations/stretches.svg)、[弹力带肩外旋图](src/illustrations/rotation.svg)、[俯卧 T 字抬臂](src/illustrations/prone-t-raise.svg) |
 | 上臂、前臂、手部 | [arm.json](src/exercises/arm.json) | [arm.svg](src/illustrations/arm.svg) |
-| 腰盆、大腿 | [hip-thigh.json](src/exercises/hip-thigh.json) | [hip-thigh.svg](src/illustrations/hip-thigh.svg) |
+| 腰盆、大腿 | [hip-thigh.json](src/exercises/hip-thigh.json) | [hip-thigh.svg](src/illustrations/hip-thigh.svg)、[鸟狗式](src/illustrations/bird-dog.svg) |
 | 膝部、小腿、足部 | [lower-leg.json](src/exercises/lower-leg.json) | [lower-leg.svg](src/illustrations/lower-leg.svg) |
 
 ### Workout Guide 与 Everkinetic
@@ -31,7 +31,7 @@ Original viewer code and developer documentation are MIT licensed. The anatomy m
 
 其中四个动作的原始文件 `frame-1.svg` 由 Bryl Lim 将 [Everkinetic](https://github.com/everkinetic/data) 的作品（CC BY-SA 4.0）栅格化、转为单色并重新描摹成矢量图。原图分别为[站姿哑铃弯举](https://github.com/everkinetic/data/blob/main/dist/svg/0224-tension.svg)、[坐姿过头臂屈伸](https://github.com/everkinetic/data/blob/main/dist/svg/0194-tension.svg)、[仰卧臀桥](https://github.com/everkinetic/data/blob/main/dist/svg/0109-tension.svg)和[哑铃侧平举](https://github.com/everkinetic/data/blob/main/dist/svg/0018-tension.svg)。详见[原图链接清单](src/illustrations/workout-guide/sources.json)和[上游逐帧署名](https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/manifest.json)。
 
-本项目保留原始 SVG 路径，每个动作选用两帧或三帧。网页内嵌图示，按动作步骤调整顺序、配色和中文标注，需要换侧时水平翻转。再发布改编图时请保留署名、来源和许可，注明改动，并按相同许可共享。
+本项目保留原始 SVG 路径，每个动作选用两帧或三帧。网页内嵌图示，按动作步骤调整顺序、画框留白、配色和中文标注，需要换侧时水平翻转。再发布改编图时请保留署名、来源和许可，注明改动，并按相同许可共享。
 
 ### 肩背动作参考资料与补充研究
 

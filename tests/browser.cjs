@@ -87,6 +87,44 @@ async function main() {
     const openStretch = page.locator('#stretch-open')
     const stretchPanel = page.locator('#stretch-panel[open]')
     const largeFigure = page.locator('#stretch-large[open]')
+    // Equal SVG scales alone cannot catch a torso that was distorted in the artwork.
+    // All three stages must reference the same stationary body without a transform.
+    const checkProportions = async (selector, body) => {
+      const shared = await page.locator(selector + ' svg.pose > use').evaluateAll(
+        (poses, body) =>
+          poses.every((pose) => {
+            const drawing = document.querySelector(pose.getAttribute('href'))
+            return drawing.querySelector(':scope > use[href="#' + body + '"]:not([transform])')
+          }),
+        body,
+      )
+      assert.ok(shared, 'Missing fixed torso: ' + body)
+      const scales = await page.locator(selector + ' svg.pose').evaluateAll((figures) =>
+        figures.map((figure) => {
+          const { a, b, c, d } = figure.querySelector('use').getScreenCTM()
+          const sx = Math.hypot(a, b),
+            sy = Math.hypot(c, d)
+          const box = figure.getBBox(),
+            view = figure.viewBox.baseVal
+          if (
+            Math.abs(sx - sy) > 0.001 ||
+            !box.width ||
+            !box.height ||
+            box.x < view.x ||
+            box.y < view.y ||
+            box.x + box.width > view.x + view.width ||
+            box.y + box.height > view.y + view.height
+          )
+            return 0
+          return sx
+        }),
+      )
+      assert.equal(scales.length, 3)
+      assert.ok(
+        scales.every((s) => s > 0 && Math.abs(s - scales[0]) < 0.001),
+        selector + ': stretched, cropped or inconsistent poses',
+      )
+    }
     const checkExercise = async (id, selected) => {
       const move = moves.find((row) => row.id === id)
       const training = move.type === 'strength'
@@ -108,7 +146,8 @@ async function main() {
       assert.match(await page.locator('#stretch-source').getAttribute('href'), /^https:\/\//)
       assert.equal(await page.locator('#exercise-credit').isVisible(), !!move.frames)
       // Resolve every local SVG symbol, in instruction order, including reversed source frames.
-      const frames = move.frames || ['start', 'end']
+      const frames =
+        move.frames || (move.poses.length === 3 ? ['start', 'middle', 'end'] : ['start', 'end'])
       assert.ok(frames.length === 2 || frames.length === 3)
       assert.deepEqual(
         await page.locator('#stretch-figure svg.pose').evaluateAll((figures) =>
@@ -197,6 +236,12 @@ async function main() {
     for (const [index, { id }] of strength.entries()) {
       if (index) await page.locator('#stretch-next').click()
       await checkExercise(id)
+      if (id === 'prone-t-raise') {
+        await checkProportions('#stretch-figure', 'pt-base')
+        await page.locator('#stretch-zoom').click()
+        await checkProportions('#stretch-expanded', 'pt-base')
+        await page.locator('#stretch-shrink').click()
+      }
     }
     await page.goto(url + '#strength/face-pull')
     await checkExercise('face-pull', '三角肌肩胛冈部')
@@ -258,6 +303,12 @@ async function main() {
     await checkExercise('seated-knee-extend')
     await page.locator('#labels .tag.on').filter({ hasText: '股外侧肌' }).waitFor()
     await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto(url + '#strength/bird-dog')
+    await checkExercise('bird-dog')
+    await checkProportions('#stretch-figure', 'bd-torso')
+    await page.locator('#stretch-zoom').click()
+    await checkProportions('#stretch-expanded', 'bd-torso')
+    await page.locator('#stretch-shrink').click()
     await page.goto(url + '#stretch/bent-calf-wall')
     await checkExercise('bent-calf-wall')
     await page.locator('#stretch-left').click()

@@ -146,7 +146,7 @@ aside {
   border-radius: 12px;
   overflow: hidden;
 }
-.pose-row > span:nth-child(2) {
+.pose-row > span:last-child {
   background: linear-gradient(#f1faf7, #e3f4ef);
   border-color: #c7e6dd;
 }
@@ -162,7 +162,7 @@ aside {
   color: #39565b;
   white-space: normal;
 }
-.pose-row > span:nth-child(2) > span {
+.pose-row > span:last-child > span {
   color: #006d60;
 }
 .pose {
@@ -631,13 +631,6 @@ aside {
   stroke-width: 1.45;
   stroke-linejoin: round;
 }
-.pose-row:has(> span:nth-child(3)) > span:nth-child(2) {
-  background: linear-gradient(#f4f8f9, #e6f1f1);
-  border-color: #dfe9e8;
-}
-.pose-row:has(> span:nth-child(3)) > span:nth-child(2) > span {
-  color: #39565b;
-}
 .pose-row > span:last-child:has(.guide-pose) {
   background: linear-gradient(#effaf6, #daf2ea);
   border-color: #b8e4d8;
@@ -740,8 +733,8 @@ aside {
   #stretch-expanded .guide-pose {
     height: 21dvh;
   }
-  #stretch-expanded:has(> span:nth-child(3)) .guide-pose {
-    height: 18.5dvh;
+  #stretch-expanded:has(> span:nth-child(3)) .pose {
+    max-height: 18.5dvh;
   }
 }
 @media (max-width: 380px) {

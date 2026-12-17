@@ -30,6 +30,9 @@ test('all anatomical regions have documented mobility and strength exercises', (
   const ids = new Set()
   for (const move of exercises) {
     const { id, region, type, poses, steps, bilateral } = move
+    const inset = move.insetY ?? 0
+    const height = move.frames ? 512 : 162
+    assert.ok(Number.isInteger(inset) && inset >= 0 && inset * 2 < height, id + ': invalid image inset')
     assert.match(id, /^[a-z]+(?:-[a-z]+)*$/)
     assert.ok(!ids.has(id), 'Repeated exercise ID: ' + id)
     ids.add(id)
@@ -109,8 +112,9 @@ test('offline exercise illustrations share unique IDs and resolve all local refe
         add('pose-' + id + '-' + frame)
       }
     } else {
-      assert.equal(poses.length, 2, id + ': expected two original drawings')
-      for (const pose of ['start', 'end']) refs.push([id, '#pose-' + id + '-' + pose])
+      assert.ok([2, 3].includes(poses.length), id + ': expected two or three original drawings')
+      const sequence = poses.length === 3 ? ['start', 'middle', 'end'] : ['start', 'end']
+      for (const pose of sequence) refs.push([id, '#pose-' + id + '-' + pose])
     }
   }
   for (const [file, ref] of refs) {

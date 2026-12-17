@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+  <!-- Front and above, 180 × 162. In this projection the hands follow circular
+       arcs foreshortened by the camera pitch. Both shoulders stay fixed. -->
+  <defs>
+    <g id="pt-leg" stroke="#61828b" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="66" cy="59" rx="10" ry="2.4" fill="#c8dcdc" stroke="none"/>
+      <path d="M79 20C70 16 64 19 64 25Q63 31 64 34C63 41 67 47 65 52L71 53Q74 43 74 36Q77 34 80 33Z" fill="url(#mv-skin)"/>
+      <path d="M69 49Q71 41 69 36M67 32Q70 35 74 33M66 26Q66 21 71 21" fill="none" stroke="#9bb1b9"/>
+      <path d="M65 50Q68 48 72 51V56Q71 59 68 59H59Q56 57 59 55Z" fill="#54737d" stroke="#3f6069"/>
+      <path d="M58 57Q65 58 71 56M63 53L65 55M65 52L67 54" fill="none" stroke="#d3e6e9"/>
+    </g>
+    <g id="pt-base" stroke-linecap="round" stroke-linejoin="round" stroke="#62848d" stroke-width="1.15">
+      <ellipse cx="90" cy="136" rx="32" ry="3.4" fill="#cadedd" stroke="none"/>
+      <use href="#pt-leg"/>
+      <use href="#pt-leg" transform="translate(180 0) scale(-1 1)"/>
+      <!-- Bench, horizontal pad and front support. -->
+      <rect x="78" y="57" width="24" height="22" fill="#bcd3d9"/>
+      <rect x="73" y="78" width="34" height="5" rx="2" fill="#77959e"/>
+      <rect x="75" y="27" width="30" height="65" rx="3" fill="#92b0ba"/>
+      <path d="M77 37V87M103 37V87" fill="none" stroke="#cedee3"/>
+      <rect x="86" y="92" width="8" height="40" fill="#d5e5e8"/>
+      <path d="M86 94H94V131H91V99H86Z" fill="#97b1bb" stroke="none"/>
+      <rect x="68" y="130" width="44" height="6" rx="2" fill="url(#mv-skin)"/>
+      <path d="M68 130H73V136H68ZM107 130H112V136H107Z" fill="#53757e"/>
+      <rect x="75" y="86" width="30" height="8" rx="3" fill="#6a8c96"/>
+      <!-- Hips and back. -->
+      <path d="M69 19Q79 13 90 17Q101 13 111 19L106 32L103 34L101 41H79L77 34L74 32Z" fill="url(#mv-hair)" stroke="#42636e"/>
+      <path d="M90 19V29M71 20L75 31M109 20L105 31M79 37Q90 34 101 37" stroke="#89a4ac" fill="none"/>
+      <path d="M79 40Q90 37 101 40C100 54 108 55 110 67L108 77Q103 83 90 82Q77 83 72 77L70 67C72 55 80 54 79 40Z" fill="url(#mv-back)"/>
+      <path d="M79 42Q81 51 76 58L80 56L84 53ZM101 42Q99 51 104 58L100 56L96 53Z" stroke="none" fill="#9bb5bb" opacity=".56"/>
+      <path d="M90 43V71M77 58Q83 55 85 58M103 58Q97 55 95 58M76 64L79 60M104 64L101 60" fill="none" stroke="#90acb4" stroke-width=".95"/>
+      <path d="M89 55L89 72Q81 67 74 68Q85 64 89 55ZM91 55L91 72Q99 67 106 68Q95 64 91 55Z" fill="url(#mv-muscle)" stroke="#138675" stroke-width=".85"/>
+      <path d="M87 62L81 66L87 65M93 62L99 66L93 65" stroke="#a8e8d8" stroke-width=".85" fill="none"/>
+    </g>
+    <g id="pt-head" stroke-linecap="round" stroke-linejoin="round" stroke="#698992" stroke-width="1.1">
+      <path d="M78 71Q83 73 85 69H95Q97 73 102 71L98 87H82Z" fill="url(#mv-skin)" stroke="none"/>
+      <path d="M84 71L83 78M96 71L97 78" fill="none" stroke="#9bb6bd"/>
+      <path d="M82 87Q78 84 79 89Q80 92 83 92L86 94H94L97 92Q100 92 101 89Q102 84 98 87Z" fill="url(#mv-skin)"/>
+      <path d="M82 89C78 74 83 73 90 73C97 73 102 78 98 89L100 94L95 93Q87 98 82 92Z" fill="url(#mv-hair)" stroke="#32525c"/>
+      <path d="M84 79Q85 75 91 76M84 83Q86 78 90 79M92 89L97 91" stroke="#8ba6af" fill="none"/>
+    </g>
+    <!-- Arm axis starts at the shoulder. A slight bend remains at the elbow. -->
+    <g id="pt-arm" stroke="#60818b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.15">
+      <path d="M-5 2Q-7 -5 -1 -6Q7 -7 13 -5L24 -4Q29 -5 35 -3L50 0Q54 -3 57 -2L55 0L64 1Q67 2 64 5Q61 7 50 5L33 5Q29 5 25 4L13 5Q-3 8 -5 2Z" fill="url(#mv-skin)"/>
+      <path d="M6 4Q18 2 25 3L32 4L48 4L39 5Q32 6 25 4L9 6Z" fill="#a6bcc3" stroke="none"/>
+      <path d="M10 -1Q17 -3 22 -2M24 1Q27 3 29 1M32 -1L39 0M50 1V4M57 2L64 3M57 4L63 5" fill="none" stroke="#8ea8b2" stroke-width=".85"/>
+      <path d="M-5 -3Q-3 -10 12 -4Q7 -4 2 0Q-2 1 -5 -3Z" fill="url(#mv-muscle)" stroke="#0c8976" stroke-width=".9"/>
+      <path d="M-2 -4Q0 -6 7 -4" fill="none" stroke="#9de8d7"/>
+    </g>
+    <g id="pt-lift" fill="none" stroke="#d9773b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
+      <path d="M27 116Q15 109 11 95M7 103L11 95L20 99"/>
+    </g>
+    <g id="pose-prone-t-raise-start">
+      <use href="#pt-base"/>
+      <use href="#pt-arm" transform="translate(108 71) rotate(90) scale(.76 1)"/>
+      <use href="#pt-arm" transform="translate(72 71) scale(-1 1) rotate(90) scale(.76 1)"/>
+      <use href="#pt-head"/>
+    </g>
+    <g id="pose-prone-t-raise-middle">
+      <use href="#pt-base"/>
+      <use href="#pt-arm" transform="translate(108 71) rotate(37.2) scale(.89 1)"/>
+      <use href="#pt-arm" transform="translate(72 71) scale(-1 1) rotate(37.2) scale(.89 1)"/>
+      <use href="#pt-head"/>
+      <use href="#pt-lift"/>
+      <use href="#pt-lift" transform="translate(180 0) scale(-1 1)"/>
+    </g>
+    <g id="pose-prone-t-raise-end">
+      <use href="#pt-base"/>
+      <use href="#pt-arm" transform="translate(108 71)"/>
+      <use href="#pt-arm" transform="translate(72 71) scale(-1 1)"/>
+      <use href="#pt-head"/>
+    </g>
+  </defs>
+</svg>

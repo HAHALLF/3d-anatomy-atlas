@@ -166,6 +166,7 @@
     "secondary": ["m68", "m118"],
     "name": "前臂平板支撑",
     "view": "斜前方",
+    "insetY": 100,
     "bilateral": true,
     "equipment": "软垫",
     "frames": [3, 1],

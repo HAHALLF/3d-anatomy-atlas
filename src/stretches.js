@@ -116,13 +116,15 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
     const ns = 'http://www.w3.org/2000/svg'
     const svg = document.createElementNS(ns, 'svg'),
       use = document.createElementNS(ns, 'use')
-    const frame = row.frames ? row.frames[i] : ['start', 'end'][i]
-    svg.setAttribute('viewBox', row.frames ? '0 0 512 512' : '0 0 180 162')
+    // Use one crop for the whole sequence so changing posture never changes the scale.
+    const [width, height] = row.frames ? [512, 512] : [180, 162]
+    const inset = row.insetY ?? 0
+    svg.setAttribute('viewBox', [0, inset, width, height - 2 * inset].join(' '))
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet')
     svg.setAttribute('class', row.frames ? 'pose guide-pose' : 'pose')
     svg.setAttribute('aria-hidden', 'true')
-    use.setAttribute('href', '#pose-' + row.id + '-' + frame)
-    if (mirror)
-      use.setAttribute('transform', 'translate(' + (row.frames ? 512 : 180) + ' 0) scale(-1 1)')
+    use.setAttribute('href', '#' + row.poseIds[i])
+    if (mirror) use.setAttribute('transform', 'translate(' + width + ' 0) scale(-1 1)')
     svg.append(use)
     return svg
   }

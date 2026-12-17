@@ -23,8 +23,9 @@
 
 - 每个动作的 `id` 在所有分区间唯一。`type` 为 `stretch` 或 `strength`，`region` 按动作部位分类。膝部动作可关联跨膝关节的大腿或小腿肌肉。`muscles` 列出重点观察的肌肉，`secondary` 可列出协同肌肉。多个动作可以对应同一块肌肉。翻页时默认选中第一项，从肌肉详情进入则优先保留当前选中项。
 - 图示默认以人体自身的右侧为例。单侧动作选左侧时会水平翻转图形，文案中的 `{同}` 和 `{对}` 分别替换为选中侧和对侧。双侧动作设置 `bilateral` 为 true，左右交替的动作可指定 `sideLabel`。
-- 自绘图在 [illustrations/](illustrations/) 下的 SVG 文件中提供 `pose-<id>-start`、`pose-<id>-end` 两组图形，坐标范围为 180 × 162。
+- 自绘图在 [illustrations/](illustrations/) 下的 SVG 文件中提供 `pose-<id>-start`、`pose-<id>-end` 两组图形。三步图在中间增加 `pose-<id>-middle`。使用统一的 180 × 162 坐标范围，尽量复用固定的身体和器械部件，保持各步的视角及比例一致。可参考[鸟狗式](illustrations/bird-dog.svg)。
 - 外部插图保留 Workout Guide 的 512 × 512 单色 SVG，路径为 `illustrations/workout-guide/<id>/frame-<编号>.svg`。按实际示范顺序填写 `frames`，其长度应与 `poses` 一致。构建时仅取矢量路径，由页面控制颜色。引用含 Everkinetic 原图的动作时，在 [sources.json](illustrations/workout-guide/sources.json) 中保留对应链接。
+- 横向动作可用 `insetY` 指定从原始画框的上下各收去多少单位的空白。各帧共用同一画框，需检查每一帧的边界，给指尖、脚尖和方向箭头留出余量。
 - 新增 JSON 或 SVG 文件时，在 [build.cjs](build.cjs) 登记文件名。新增动作请核对姿势、视角、侧别及参考资料，保留[插图署名和改动说明](../ATTRIBUTION.md)，再运行构建和浏览器测试。
 
 ## 结构编号和分层

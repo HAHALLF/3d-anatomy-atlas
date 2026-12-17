@@ -58,7 +58,16 @@ function workoutFrame(slug, frame) {
     '"/>'
   )
 }
-const drawings = ['stretches', 'rotation', 'upper-body', 'arm', 'hip-thigh', 'lower-leg']
+const drawings = [
+  'stretches',
+  'rotation',
+  'prone-t-raise',
+  'upper-body',
+  'arm',
+  'hip-thigh',
+  'bird-dog',
+  'lower-leg',
+]
   .map((name) => read('src/illustrations/' + name + '.svg'))
   .join('\n')
 const frames = []
@@ -90,6 +99,8 @@ for (const [type, moves] of Object.entries(exercises)) {
     ) {
       throw Error('Invalid exercise target in ' + id)
     }
+    const sequence = move.frames || (poses.length === 3 ? ['start', 'middle', 'end'] : ['start', 'end'])
+    move.poseIds = sequence.map((frame) => 'pose-' + id + '-' + frame)
     if (move.frames) {
       if (
         move.frames.length !== poses.length ||
@@ -99,9 +110,7 @@ for (const [type, moves] of Object.entries(exercises)) {
         throw Error('Invalid frame sequence in ' + id)
       for (const n of move.frames) frames.push(workoutFrame(id, n))
     } else {
-      if (poses.length !== 2) throw Error('Expected two original poses in ' + id)
-      for (const pose of ['start', 'end']) {
-        const key = 'pose-' + id + '-' + pose
+      for (const key of move.poseIds) {
         if (!drawings.includes('id="' + key + '"')) throw Error('Missing illustration ' + key)
       }
     }
