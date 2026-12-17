@@ -1,0 +1,229 @@
+[
+  {
+    "id": "seated-heel-slide",
+    "region": "膝部",
+    "type": "stretch",
+    "muscles": ["m340", "m341"],
+    "secondary": ["m212", "m339"],
+    "name": "坐姿滑脚屈膝",
+    "view": "侧面",
+    "duration": "缓慢往返",
+    "poses": ["脚跟稍靠前", "沿地面向后滑"],
+    "steps": [
+      "坐在稳固的椅子上，{同}脚稍向前放，脚跟贴地。",
+      "让{同}脚沿地面慢慢滑向椅子下方，{同}膝随之弯曲。",
+      "膝前或大腿前侧有轻微牵拉感时停下，再滑回原位。"
+    ],
+    "tip": "膝盖朝向脚尖，避免强压膝关节。",
+    "source": "英国 NHS",
+    "url": "https://www.wwl.nhs.uk/media/.leaflets/657831ca119ca7.00595476.pdf#page=3"
+  },
+  {
+    "id": "seated-knee-relax",
+    "region": "膝部",
+    "type": "stretch",
+    "muscles": ["m226", "m144"],
+    "secondary": ["m223"],
+    "name": "坐姿放松伸膝",
+    "view": "侧面",
+    "duration": "短暂停留",
+    "poses": ["脚跟垫高", "放松膝后侧"],
+    "steps": [
+      "坐稳，{同}腿向前伸，把脚跟搭在稳固的低凳上。",
+      "让{同}膝后方悬空，放松大腿，借重力使膝盖逐渐伸展。",
+      "膝后有轻微牵拉感时短暂停留，然后屈膝把脚收回。"
+    ],
+    "tip": "不要往膝盖上压重物或长时间保持。",
+    "source": "英国 NHS",
+    "url": "https://www.southtees.nhs.uk/resources/post-total-knee-replacement-management/"
+  },
+  {
+    "id": "seated-knee-extend",
+    "region": "膝部",
+    "type": "strength",
+    "muscles": ["m340", "m341"],
+    "secondary": ["m212", "m339"],
+    "name": "坐姿主动伸膝",
+    "view": "侧面",
+    "equipment": "稳固座椅",
+    "poses": ["小腿自然下垂", "小腿向前抬起"],
+    "steps": [
+      "坐直，双脚平放，{同}侧大腿贴住椅面。",
+      "收紧{同}侧大腿前方的肌肉，慢慢抬起小腿，伸展膝盖。",
+      "到舒适位置稍停，控制小腿缓慢落下，脚掌放回地面。"
+    ],
+    "tip": "不要甩腿借力或用力把膝盖顶直。",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/knee-conditioning-program/"
+  },
+  {
+    "id": "quad-setting",
+    "region": "膝部",
+    "type": "strength",
+    "muscles": ["m341", "m340"],
+    "secondary": ["m339", "m212"],
+    "name": "股四头肌静力收缩",
+    "view": "侧面",
+    "equipment": "毛巾卷",
+    "poses": ["脚跟垫在毛巾上", "收紧大腿前侧"],
+    "steps": [
+      "长坐或仰卧，{同}腿伸向前方，脚跟垫在小毛巾卷上。",
+      "主动收紧{同}侧大腿前方，尝试让膝后方轻轻靠近地面。",
+      "保持约 5 秒，放松大腿，脚跟始终留在毛巾上。"
+    ],
+    "tip": "无需用手压膝，也不必让膝后贴地。",
+    "source": "英国 NHS",
+    "url": "https://www.wwl.nhs.uk/media/.leaflets/657831ca119ca7.00595476.pdf#page=3"
+  },
+  {
+    "id": "straight-calf-wall",
+    "region": "小腿",
+    "type": "stretch",
+    "muscles": ["m156", "m128"],
+    "secondary": ["m232"],
+    "name": "扶墙直膝拉伸",
+    "view": "侧面",
+    "duration": "30 秒",
+    "poses": ["前后站稳", "后膝直，脚跟稳"],
+    "steps": [
+      "面向墙壁，双手扶墙，{同}脚向后迈一步，双脚脚尖朝前。",
+      "{同}膝保持伸展，双脚跟贴地，弯曲前膝，让髋部向墙靠近。",
+      "感到{同}小腿后侧轻微牵拉时停住，再慢慢回正。"
+    ],
+    "tip": "不要弓腰或弹震，后脚跟保持着地。",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/foot-and-ankle-conditioning-program/"
+  },
+  {
+    "id": "bent-calf-wall",
+    "region": "小腿",
+    "type": "stretch",
+    "muscles": ["m232"],
+    "name": "扶墙屈膝拉伸",
+    "view": "侧面",
+    "duration": "30 秒",
+    "poses": ["后脚跟落地", "后膝也微弯"],
+    "steps": [
+      "面向墙壁，双手扶墙，{同}脚稍后撤，双脚脚尖朝前。",
+      "慢慢弯曲双膝，保持双脚跟贴地，髋部略向前下方移动。",
+      "感到{同}侧小腿后下部轻微牵拉时停住，再缓缓站直。"
+    ],
+    "tip": "后膝朝向脚尖，重心保持在双脚之间。",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/foot-and-ankle-conditioning-program/"
+  },
+  {
+    "id": "supported-calf-raise",
+    "region": "小腿",
+    "type": "strength",
+    "muscles": ["m156", "m128"],
+    "secondary": ["m232"],
+    "name": "扶墙双脚提踵",
+    "view": "侧面",
+    "bilateral": true,
+    "equipment": "墙面",
+    "poses": ["双脚踩稳", "抬起双脚跟"],
+    "steps": [
+      "面向墙站稳，双手轻扶墙面，体重均匀分到双脚。",
+      "双膝自然伸展，前脚掌踩稳，慢慢抬起双脚跟。",
+      "到可控高度稍停，慢慢落下脚跟，回到起始位置。"
+    ],
+    "tip": "避免脚踝向外翻倒或身体前扑。",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/foot-and-ankle-conditioning-program/"
+  },
+  {
+    "id": "band-ankle-flex",
+    "region": "小腿",
+    "type": "strength",
+    "muscles": ["m323"],
+    "secondary": ["m60", "m63"],
+    "name": "弹力带勾脚",
+    "view": "侧面局部",
+    "equipment": "弹力带",
+    "poses": ["带子套在前脚掌", "向小腿勾脚"],
+    "steps": [
+      "坐稳，{同}腿前伸。把轻阻力带固定在前方稳固处，套在前脚掌。",
+      "{同}脚跟保持支撑，带动整个前脚掌向小腿方向勾起。",
+      "控制弹力带回缩，慢慢将脚放回原位。"
+    ],
+    "tip": "先检查固定点和带子，别只翘脚趾。",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/foot-and-ankle-conditioning-program/"
+  },
+  {
+    "id": "toe-arch-stretch",
+    "region": "足部",
+    "type": "stretch",
+    "muscles": ["m78"],
+    "secondary": ["m127", "m155"],
+    "name": "坐姿足底拉伸",
+    "view": "足部局部",
+    "duration": "约 30 秒",
+    "poses": ["手指托住趾根", "轻轻向上带"],
+    "steps": [
+      "坐稳，把{同}侧脚踝搭在{对}侧大腿上。",
+      "用{对}手手指从足底托住{同}脚趾根，将脚趾轻轻带向小腿。",
+      "感到足弓轻微牵拉时停住，再慢慢放松脚趾。"
+    ],
+    "tip": "重点感受足底整体，避免扳压单个脚趾。",
+    "source": "英国 NHS",
+    "url": "https://dynamichealth.nhs.uk/help-and-advice/foot-or-ankle-pain/plantar-fasciitis/"
+  },
+  {
+    "id": "arch-ball-roll",
+    "region": "足部",
+    "type": "stretch",
+    "muscles": ["m78"],
+    "name": "足弓滚球放松",
+    "view": "足部局部",
+    "duration": "约 2 分钟",
+    "poses": ["球放在足弓下", "轻轻前后滚动"],
+    "steps": [
+      "坐在稳固的椅子上，{对}脚踩稳，把网球放在{同}侧足弓下。",
+      "轻轻移动{同}脚，让球在脚掌和脚跟之间缓慢来回滚动。",
+      "放轻压力，停下后移走球，再将脚放平。"
+    ],
+    "tip": "图中标示足底相邻肌肉，避免用球重压痛点。",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/foot-and-ankle-conditioning-program/"
+  },
+  {
+    "id": "foot-towel-curl",
+    "region": "足部",
+    "type": "strength",
+    "muscles": ["m78"],
+    "secondary": ["m79", "m81"],
+    "name": "脚趾抓毛巾",
+    "view": "足部局部",
+    "equipment": "小毛巾",
+    "poses": ["足掌平放", "屈趾抓卷毛巾"],
+    "steps": [
+      "坐稳，把一条小毛巾展开，{同}脚前脚掌放在毛巾上。",
+      "脚跟留在地面，弯曲脚趾抓住毛巾，轻轻往脚跟方向带。",
+      "慢慢松开脚趾，放平脚掌，再将毛巾铺好。"
+    ],
+    "tip": "别用整条腿往后拖动毛巾。",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/foot-and-ankle-conditioning-program/"
+  },
+  {
+    "id": "toe-fan",
+    "region": "足部",
+    "type": "strength",
+    "muscles": ["m6", "m4"],
+    "secondary": ["m52"],
+    "name": "坐姿分趾",
+    "view": "俯视",
+    "equipment": "徒手",
+    "poses": ["脚趾自然放松", "脚趾向外分开"],
+    "steps": [
+      "坐稳，双脚平放，保持{同}脚的脚跟和前脚掌贴地。",
+      "主动把{同}脚的拇趾和小趾向两侧分开，其余脚趾也尽量舒展。",
+      "在舒适范围内保持约 5 秒，再慢慢放松。"
+    ],
+    "tip": "不必用手掰开脚趾，也不要用力抓地。",
+    "source": "英国 NHS",
+    "url": "https://www.whittington.nhs.uk/mini-apps/leaflet/Default.asp?id=535&print=1"
+  }
+]

@@ -3,8 +3,14 @@ const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
 const { join } = require('node:path')
 const { pathToFileURL } = require('node:url')
-const stretches = require('../src/stretches.json')
-const strength = require('../src/strength.json')
+const directory = join(__dirname, '..', 'src', 'exercises')
+const moves = require('node:fs')
+  .readdirSync(directory)
+  .filter((name) => name.endsWith('.json'))
+  .flatMap((name) => require(join(directory, name)))
+const inRegion = (region, type) => moves.filter((row) => row.region === region && row.type === type)
+const stretches = inRegion('肩背', 'stretch')
+const strength = inRegion('肩背', 'strength')
 const descriptions = require('../src/descriptions.json')
 
 async function main() {
@@ -82,13 +88,14 @@ async function main() {
     const stretchPanel = page.locator('#stretch-panel[open]')
     const largeFigure = page.locator('#stretch-large[open]')
     const checkExercise = async (id, selected) => {
-      const training = strength.some((row) => row.id === id)
-      const group = training ? strength : stretches
-      const move = group.find((row) => row.id === id)
+      const move = moves.find((row) => row.id === id)
+      const training = move.type === 'strength'
+      const group = inRegion(move.region, move.type)
       const name = selected || descriptions[move.muscles[0]][0]
       await stretchPanel.locator('#stretch-move').filter({ hasText: move.name }).waitFor()
       assert.equal(await text('stretch-move'), move.name)
       assert.equal(await text('stretch-name'), name)
+      assert.equal(await text('exercise-area'), move.region)
       assert.equal(await text('title'), name)
       assert.equal(await text('stretch-count'), `${group.indexOf(move) + 1} / ${group.length}`)
       assert.equal(
@@ -215,6 +222,52 @@ async function main() {
     await stretchPanel.waitFor({ state: 'hidden' })
     await openStretch.waitFor({ state: 'hidden' })
     assert.equal(await text('title'), '距腓前韧带')
+    await page.locator('#exercise-library').click()
+    await library.waitFor()
+    assert.equal(await page.locator('#exercise-regions .on').textContent(), '足部')
+    await page.locator('#type-strength').click()
+    await library.locator('[data-exercise="foot-towel-curl"]').click()
+    await checkExercise('foot-towel-curl')
+    await page.locator('#exercise-contents').click()
+    const catalogSearch = page.locator('#exercise-search')
+    await pick('exercise-regions', '全身')
+    await catalogSearch.fill('臀桥')
+    assert.equal(await library.locator('[data-exercise]').count(), 1)
+    await library.locator('[data-exercise="glute-bridge"]').click()
+    await checkExercise('glute-bridge')
+    await page.goto(url + '#exercises')
+    await library.waitFor()
+    for (const region of new Set(moves.map((row) => row.region))) {
+      await pick('exercise-regions', region)
+      for (const type of ['strength', 'stretch']) {
+        await page.locator('#type-' + type).click()
+        const items = await library
+          .locator('[data-exercise]')
+          .evaluateAll((nodes) => nodes.map((n) => n.dataset.exercise))
+        assert.deepEqual(
+          items.sort(),
+          inRegion(region, type)
+            .map((row) => row.id)
+            .sort(),
+        )
+      }
+    }
+    await pick('exercise-regions', '膝部')
+    await page.locator('#type-strength').click()
+    await library.locator('[data-exercise="seated-knee-extend"]').click()
+    await checkExercise('seated-knee-extend')
+    await page.locator('#labels .tag.on').filter({ hasText: '股外侧肌' }).waitFor()
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto(url + '#stretch/bent-calf-wall')
+    await checkExercise('bent-calf-wall')
+    await page.locator('#stretch-left').click()
+    await toggleModel.click()
+    await page.locator('#labels .tag.on').filter({ hasText: '比目鱼肌' }).waitFor()
+    assert.match(await text('cat'), /左侧/)
+    await toggleModel.click()
+    await page.goto(url + '#strength/thumb-putty')
+    await checkExercise('thumb-putty')
+    await page.setViewportSize({ width: 1280, height: 820 })
     await page.goto(url + '#compare')
     await page.locator('#title').filter({ hasText: '大菱形肌' }).waitFor()
     await page.locator('#labels .tag.on').waitFor()

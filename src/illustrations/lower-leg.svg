@@ -1,0 +1,537 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+  <!-- Close-ups show the anatomical right side. The viewer mirrors the complete pose for the other side. -->
+  <defs>
+    <marker id="ll-tip" markerWidth="5" markerHeight="5" refX="3" refY="2.5" orient="auto">
+      <path d="M1 0L3.5 2.5 1 5" stroke="#df7426" fill="none" stroke-width="1.15" stroke-linejoin="round"/>
+    </marker>
+    <g id="ll-floor">
+      <path d="M9 149H172" stroke="#a1b9bf" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse cx="91" cy="151" rx="68" ry="3" fill="#63858c" opacity=".13"/>
+    </g>
+    <g id="ll-seat" stroke="#70919b" stroke-linecap="round">
+      <path d="M16 32L20 88H74M24 91L21 147M67 91L72 147" fill="none" stroke-width="5"/>
+      <path d="M16 32L20 88H74M24 91L21 147M67 91L72 147" fill="none" stroke-width="2" stroke="#bdd1d6"/>
+      <rect x="15" y="84" width="63" height="7" rx="3" fill="#92adb4"/>
+    </g>
+    <g id="ll-foot" fill="url(#mv-skin)" stroke="#6d8e97" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M-5 -4 Q-6 2 -7 6Q-7 12 -1 12L21 12Q26 12 25 9Q25 7 21 7Q10 6 5 -4"/>
+      <path d="M-1 1q3 0 2 3" stroke="#a1b9c0" fill="none"/>
+    </g>
+    <g id="ll-shin" fill="url(#mv-skin)" stroke="#6d8e97" stroke-width="1.4">
+      <path d="M-8 0Q-6 -9 2 -8Q10 -7 9 2L5 59Q0 62 -5 59C-5 40 -16 17 -8 0Z"/>
+      <path d="M4 9Q5 27 2 50" fill="none" stroke="#b3c8ce"/>
+    </g>
+    <g id="ll-thigh" fill="url(#mv-skin)" stroke="#6d8e97" stroke-width="1.4">
+      <path d="M1 -13Q30 -15 51 -8Q66 -10 65 1Q64 11 53 9Q36 8 11 10Q-4 10 1 -13Z"/>
+    </g>
+    <g id="ll-sitting">
+      <use href="#ll-head" transform="translate(0 -51)"/>
+      <path d="M6 -48Q18 -47 17 -36L14 -26Q13 -20 16 -12L-11 -9Q-13 -23 -11 -37Q-11 -49 6 -48" fill="url(#mv-skin)" stroke="#6d8e97" stroke-width="1.4"/>
+      <path d="M-12 -18L15 -18L30 -12L29 9L-5 10Q-22 10 -12 -18" fill="url(#mv-hair)" stroke="#395964" stroke-width="1.5"/>
+      <path d="M5 -42Q0 -43 -2 -38L-6 -22L6 -6Q9 -3 14 -4L18 -5L22 -4Q25 -5 20 -8L14 -10L4 -24L10 -36Q11 -41 5 -42" fill="url(#mv-skin)" stroke="#6d8e97" stroke-width="1.4"/>
+    </g>
+    <g id="ll-front-quad">
+      <path d="M29 -11Q48 -10 57 -5Q60 1 54 1L43 -1Q36 -1 29 -5Z" fill="url(#mv-muscle)"/>
+      <path d="M31 -9Q44 -7 51 -4" fill="none" stroke="#a8e2d3" stroke-width="1.1"/>
+    </g>
+    <g id="ll-back-knee">
+      <path d="M28 0Q43 0 56 6Q54 8 46 7L28 9Z" fill="url(#mv-muscle)"/>
+    </g>
+    <g id="ll-stool" stroke="#829da4">
+      <rect x="134" y="126" width="39" height="6" rx="2" fill="#a6bfc5"/>
+      <path d="M140 134V147M167 134V147" stroke-width="4"/>
+    </g>
+    <g id="ll-towel">
+      <rect x="134" y="130" width="31" height="18" rx="9" fill="#b7cadf" stroke="#647d9e" stroke-width="1.3"/>
+      <circle cx="156" cy="139" r="9" fill="#d2e3f2" stroke="#647d9e"/>
+      <path d="M150 143Q146 134 155 134Q163 134 160 141Q157 146 154 140" fill="none" stroke="#647d9e"/>
+    </g>
+    <g id="ll-wall">
+      <rect x="153" y="14" width="7" height="136" fill="#d3e3e7" rx="2"/>
+      <path d="M153 14V149" stroke="#829ea7" stroke-width="1.7"/>
+    </g>
+    <g id="ll-head">
+      <path d="M0 5L0 -1Q-7 -4 -6 -12C-5 -22 11 -23 13 -14L14 -9L16 -5L14 -5Q14 1 10 1L7 0L7 6Z" fill="url(#mv-skin)" stroke="#6d8e97" stroke-width="1.25"/>
+      <path d="M-3 -4Q-10 -11 -5 -18Q3 -25 12 -19Q16 -17 15 -14Q9 -12 5 -14L4 -8L1 -9L1 -6Z" fill="url(#mv-hair)"/>
+      <path d="M10 -9h1" stroke="#345660" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+    <g id="ll-torso">
+      <use href="#ll-head" transform="translate(0 -46)"/>
+      <path d="M-10 -5Q-12 -18 -11 -31C-11 -50 8 -48 12 -37C18 -24 12 -22 12 -14L12 -5Z" fill="#b7d9dd" stroke="#52828a" stroke-width="1.4"/>
+      <path d="M-6 -21L-4 -8" stroke="#85adb5" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+    <g id="ll-rear-calf">
+      <path d="M-7 4Q-1 3 0 13L-4 40Q-12 23 -7 4" fill="url(#mv-muscle)"/>
+      <path d="M-6 8Q-7 16 -4 27" fill="none" stroke="#abedda" stroke-width="1.25"/>
+    </g>
+    <g id="ll-deep-calf">
+      <path d="M-6 22Q1 14 2 23Q3 29 -4 54Q-10 28 -6 22" fill="url(#mv-muscle)"/>
+      <path d="M-3 25L-4 41" fill="none" stroke="#abedda" stroke-width="1.25"/>
+    </g>
+    <g id="ll-ankle-leg" stroke="#6d8e97" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M5 79Q32 70 61 82L111 86Q121 88 124 104L112 118C79 104 30 121 5 112" fill="url(#mv-skin)"/>
+      <path d="M7 79Q42 70 95 89Q72 92 33 90Q16 89 7 79Z" fill="url(#mv-muscle)" stroke="none"/>
+      <path d="M10 80Q40 77 70 85" stroke="#9be1ca" fill="none"/>
+      <path d="M7 110Q40 115 78 111" stroke="#98b2bb" fill="none"/>
+      <path d="M5 119H175" stroke="#a7c0c6"/>
+      <path d="M170 36V119" stroke="#718c96" stroke-width="6"/>
+      <path d="M170 36V119" stroke="#c6d5db" stroke-width="2"/>
+    </g>
+    <g id="ll-ankle-foot">
+      <path d="M-6 11C-4 18 12 22 15 10Q15 5 13 -5L18 -38Q17 -58 15 -65Q10 -71 7 -63L6 -54Q1 -48 0 -43L-3 -31Q-4 -16 -13 -11" fill="url(#mv-skin)" stroke="#6d8e97" stroke-width="1.5"/>
+      <path d="M2 -47Q7 -51 8 -39M10 -46V-60M-8 1Q-4 8 1 3" fill="none" stroke="#9ab2ba" stroke-linecap="round" stroke-width="1.3"/>
+      <path d="M-2 -32L18 -30L19 -41L1 -43Z" fill="#5c7db6" stroke="#4665a1"/>
+      <path d="M-1 -35L18 -33" stroke="#abc8ef" stroke-width="2"/>
+    </g>
+    <g id="ll-foot-profile" stroke="#6c8d96" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M27 18C28 49 37 72 26 98C19 115 28 126 42 125Q69 116 89 120L116 125L122 108Q102 105 77 86C69 80 67 48 63 18" fill="url(#mv-skin)" stroke-width="1.65"/>
+      <path d="M36 81C32 90 41 96 47 90M62 78Q65 91 79 95L105 105M53 32L58 67" stroke="#9ab6bd" fill="none" stroke-width="1.6"/>
+      <path d="M38 120Q72 101 115 121Q114 124 107 123Q77 115 59 119L38 123Z" stroke="none" fill="url(#mv-muscle)"/>
+      <path d="M49 117Q66 111 94 117" fill="none" stroke="#acedd9"/>
+    </g>
+    <g id="ll-flat-toes" stroke="#6c8d96" stroke-width="1.55" stroke-linecap="round">
+      <path d="M-4 -9Q5 -10 13 -6L34 -4Q43 -3 42 3Q41 8 31 8L-3 8" fill="url(#mv-skin)"/>
+      <path d="M3 -6Q14 -3 18 1M-1 -3Q7 -2 9 3M-3 2L5 4M24 -3V0H36" stroke="#9ab6bd" stroke-width="1.1" fill="none"/>
+    </g>
+    <g id="ll-hand" stroke="#668790" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5">
+      <path d="M151 143L136 124Q130 117 124 116L109 115Q101 113 102 108Q103 104 113 105L128 106L120 102Q116 99 118 95Q120 92 125 95L143 101Q148 103 153 112L172 130" fill="url(#mv-skin)"/>
+      <path d="M111 110L132 113M120 107L130 108Q138 108 141 113" fill="none" stroke="#91adb5"/>
+    </g>
+    <g id="ll-ball">
+      <circle cx="0" cy="0" r="18" fill="#8cafd0" stroke="#5e7eac" stroke-width="1.4"/>
+      <path d="M-16 6Q0 2 -5 -16M16 -6Q0 -2 5 16" fill="none" stroke="#dcebf3" stroke-width="2"/>
+    </g>
+    <g id="ll-foot-top" fill="url(#mv-skin)" stroke="#648792" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M65 43Q50 48 57 83L66 115C69 134 70 149 93 149Q116 147 117 123L126 72Q130 53 107 46Q81 40 65 43Z"/>
+      <path d="M70 64L86 112M89 70L96 103M108 69L105 117" fill="none" stroke="#aeC5ca" stroke-linecap="round" stroke-width="1.8"/>
+      <path d="M58 60Q52 78 75 122L79 125Q69 89 67 64Z M121 64Q118 112 107 128L105 121Q113 88 114 66Z" stroke="none" fill="url(#mv-muscle)"/>
+    </g>
+    <g id="ll-toe" fill="url(#mv-skin)" stroke="#648792" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-7 5L-8 -18Q-7 -27 0 -27Q9 -27 8 -17L6 6"/>
+      <rect x="-4" y="-24" width="9" height="8" rx="3" fill="#f6fafa" stroke="#afc5cd" stroke-width="1"/>
+      <path d="M-4 -9Q0 -11 4 -9" fill="none" stroke="#a4bfc8" stroke-width="1.2"/>
+    </g>
+    <g id="pose-seated-heel-slide-start">
+      <use href="#ll-floor"/>
+      <use href="#ll-seat"/>
+      <g opacity=".52">
+        <g transform="translate(81 75) rotate(-13.6) scale(1 1.08)">
+          <use href="#ll-shin"/>
+        </g>
+        <use href="#ll-foot" transform="translate(96 137) rotate(0) scale(1 1)"/>
+        <g transform="translate(36 75) rotate(0) scale(0.79 1)">
+          <use href="#ll-thigh"/>
+        </g>
+      </g>
+      <g transform="translate(93 76) rotate(-22.29) scale(1 1.12)">
+        <use href="#ll-shin"/>
+      </g>
+      <use href="#ll-foot" transform="translate(118 137) rotate(0) scale(1 1)"/>
+      <g transform="translate(36 75) rotate(1.01) scale(1 1)">
+        <use href="#ll-thigh"/>
+        <use href="#ll-front-quad"/>
+      </g>
+      <use href="#ll-sitting" transform="translate(36 75) rotate(0) scale(1 1)"/>
+    </g>
+    <g id="pose-seated-heel-slide-end">
+      <use href="#ll-floor"/>
+      <use href="#ll-seat"/>
+      <g opacity=".52">
+        <g transform="translate(81 75) rotate(-13.6) scale(1 1.08)">
+          <use href="#ll-shin"/>
+        </g>
+        <use href="#ll-foot" transform="translate(96 137) rotate(0) scale(1 1)"/>
+        <g transform="translate(36 75) rotate(0) scale(0.79 1)">
+          <use href="#ll-thigh"/>
+        </g>
+      </g>
+      <g transform="translate(93 76) rotate(15.57) scale(1 1.07)">
+        <use href="#ll-shin"/>
+      </g>
+      <use href="#ll-foot" transform="translate(76 137) rotate(0) scale(1 1)"/>
+      <g transform="translate(36 75) rotate(1.01) scale(1 1)">
+        <use href="#ll-thigh"/>
+        <use href="#ll-front-quad"/>
+      </g>
+      <use href="#ll-sitting" transform="translate(36 75) rotate(0) scale(1 1)"/>
+      <path d="M139 120H103" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+    <g id="pose-seated-knee-relax-start">
+      <use href="#ll-floor"/>
+      <use href="#ll-seat"/>
+      <use href="#ll-stool"/>
+      <g opacity=".52">
+        <g transform="translate(81 75) rotate(-13.6) scale(1 1.08)">
+          <use href="#ll-shin"/>
+        </g>
+        <use href="#ll-foot" transform="translate(96 137) rotate(0) scale(1 1)"/>
+        <g transform="translate(36 75) rotate(0) scale(0.79 1)">
+          <use href="#ll-thigh"/>
+        </g>
+      </g>
+      <g transform="translate(93 76) rotate(-55.15) scale(1 1.16)">
+        <use href="#ll-shin"/>
+      </g>
+      <use href="#ll-foot" transform="translate(151 118) rotate(-79) scale(1 1)"/>
+      <g transform="translate(36 75) rotate(1.01) scale(1 1)">
+        <use href="#ll-thigh"/>
+        <use href="#ll-back-knee"/>
+      </g>
+      <use href="#ll-sitting" transform="translate(36 75) rotate(0) scale(1 1)"/>
+    </g>
+    <g id="pose-seated-knee-relax-end">
+      <use href="#ll-floor"/>
+      <use href="#ll-seat"/>
+      <use href="#ll-stool"/>
+      <g opacity=".52">
+        <g transform="translate(81 75) rotate(-13.6) scale(1 1.08)">
+          <use href="#ll-shin"/>
+        </g>
+        <use href="#ll-foot" transform="translate(96 137) rotate(0) scale(1 1)"/>
+        <g transform="translate(36 75) rotate(0) scale(0.79 1)">
+          <use href="#ll-thigh"/>
+        </g>
+      </g>
+      <g transform="translate(93 95) rotate(-70.35) scale(1 1.01)">
+        <use href="#ll-shin"/>
+      </g>
+      <use href="#ll-foot" transform="translate(151 118) rotate(-71) scale(1 1)"/>
+      <g transform="translate(36 75) rotate(19.33) scale(1.06 1)">
+        <use href="#ll-thigh"/>
+        <use href="#ll-back-knee"/>
+      </g>
+      <use href="#ll-sitting" transform="translate(36 75) rotate(0) scale(1 1)"/>
+      <path d="M95 49V72" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+    <g id="pose-seated-knee-extend-start">
+      <use href="#ll-floor"/>
+      <use href="#ll-seat"/>
+      <g opacity=".52">
+        <g transform="translate(81 75) rotate(-13.6) scale(1 1.08)">
+          <use href="#ll-shin"/>
+        </g>
+        <use href="#ll-foot" transform="translate(96 137) rotate(0) scale(1 1)"/>
+        <g transform="translate(36 75) rotate(0) scale(0.79 1)">
+          <use href="#ll-thigh"/>
+        </g>
+      </g>
+      <g transform="translate(93 76) rotate(-0.94) scale(1 1.03)">
+        <use href="#ll-shin"/>
+      </g>
+      <use href="#ll-foot" transform="translate(94 137) rotate(0) scale(1 1)"/>
+      <g transform="translate(36 75) rotate(1.01) scale(1 1)">
+        <use href="#ll-thigh"/>
+        <use href="#ll-front-quad"/>
+      </g>
+      <use href="#ll-sitting" transform="translate(36 75) rotate(0) scale(1 1)"/>
+    </g>
+    <g id="pose-seated-knee-extend-end">
+      <use href="#ll-floor"/>
+      <use href="#ll-seat"/>
+      <g opacity=".52">
+        <g transform="translate(81 75) rotate(-13.6) scale(1 1.08)">
+          <use href="#ll-shin"/>
+        </g>
+        <use href="#ll-foot" transform="translate(96 137) rotate(0) scale(1 1)"/>
+        <g transform="translate(36 75) rotate(0) scale(0.79 1)">
+          <use href="#ll-thigh"/>
+        </g>
+      </g>
+      <g transform="translate(93 76) rotate(-90) scale(1 0.98)">
+        <use href="#ll-shin"/>
+      </g>
+      <use href="#ll-foot" transform="translate(151 76) rotate(-90) scale(1 1)"/>
+      <g transform="translate(36 75) rotate(1.01) scale(1 1)">
+        <use href="#ll-thigh"/>
+        <use href="#ll-front-quad"/>
+      </g>
+      <use href="#ll-sitting" transform="translate(36 75) rotate(0) scale(1 1)"/>
+      <path d="M113 129Q148 129 153 99" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+    <g id="pose-quad-setting-start">
+      <use href="#ll-floor"/>
+      <use href="#ll-towel"/>
+      <g transform="translate(92 112) rotate(-81.03) scale(1 0.98)">
+        <use href="#ll-shin"/>
+      </g>
+      <use href="#ll-foot" transform="translate(149 121) rotate(-88) scale(1 1)"/>
+      <g transform="translate(34 137) rotate(-23.32) scale(1.11 1)">
+        <use href="#ll-thigh"/>
+        <use href="#ll-front-quad"/>
+      </g>
+      <use href="#ll-sitting" transform="translate(34 137) rotate(0) scale(1 1)"/>
+    </g>
+    <g id="pose-quad-setting-end">
+      <use href="#ll-floor"/>
+      <use href="#ll-towel"/>
+      <g transform="translate(92 128) rotate(-97) scale(1 0.97)">
+        <use href="#ll-shin"/>
+      </g>
+      <use href="#ll-foot" transform="translate(149 121) rotate(-88) scale(1 1)"/>
+      <g transform="translate(34 137) rotate(-8.82) scale(1.03 1)">
+        <use href="#ll-thigh"/>
+        <use href="#ll-front-quad"/>
+      </g>
+      <use href="#ll-sitting" transform="translate(34 137) rotate(0) scale(1 1)"/>
+      <path d="M92 80V107" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+    <g id="pose-straight-calf-wall-start">
+      <use href="#ll-floor"/>
+      <use href="#ll-wall"/>
+      <g opacity=".7">
+        <g transform="translate(113 108) scale(.63)">
+          <g transform="translate(0 0) rotate(-1.74) scale(1 0.89)">
+            <use href="#ll-shin"/>
+          </g>
+        </g>
+        <use href="#ll-foot" transform="translate(114 141) rotate(0) scale(0.65 0.65)"/>
+        <path d="M86 78L113 108" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+        <path d="M86 78L113 108" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+        <path d="M86 78L97.4 90.6" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      </g>
+      <use href="#ll-torso" transform="translate(86 78) rotate(10) scale(1 1)"/>
+      <g transform="translate(67 110) scale(.63)">
+        <g transform="translate(0 0) rotate(31.5) scale(1 0.98)">
+          <use href="#ll-shin"/>
+          <use href="#ll-rear-calf"/>
+        </g>
+      </g>
+      <use href="#ll-foot" transform="translate(48 141) rotate(0) scale(0.65 0.65)"/>
+      <path d="M86 78L67 110" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+      <path d="M86 78L67 110" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+      <path d="M86 78L77.3 92.6" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      <path d="M92 42L122 43L149 43" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="10" fill="none"/>
+      <path d="M92 42L122 43L149 43" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="7.5" fill="none"/>
+      <path d="M148 44L150 35" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="5.8" fill="none"/>
+      <path d="M148 44L150 35" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.7" fill="none"/>
+    </g>
+    <g id="pose-straight-calf-wall-end">
+      <use href="#ll-floor"/>
+      <use href="#ll-wall"/>
+      <g opacity=".7">
+        <g transform="translate(124 108) scale(.63)">
+          <g transform="translate(0 0) rotate(16.86) scale(1 0.93)">
+            <use href="#ll-shin"/>
+          </g>
+        </g>
+        <use href="#ll-foot" transform="translate(114 141) rotate(0) scale(0.65 0.65)"/>
+        <path d="M97 85L124 108" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+        <path d="M97 85L124 108" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+        <path d="M97 85L109.9 96.0" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      </g>
+      <use href="#ll-torso" transform="translate(97 85) rotate(18) scale(1 1)"/>
+      <g transform="translate(73 113) scale(.63)">
+        <g transform="translate(0 0) rotate(41.76) scale(1 1.01)">
+          <use href="#ll-shin"/>
+          <use href="#ll-rear-calf"/>
+        </g>
+      </g>
+      <use href="#ll-foot" transform="translate(48 141) rotate(0) scale(0.65 0.65)"/>
+      <path d="M97 85L73 113" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+      <path d="M97 85L73 113" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+      <path d="M97 85L85.9 97.9" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      <path d="M108 50L130 59L149 43" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="10" fill="none"/>
+      <path d="M108 50L130 59L149 43" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="7.5" fill="none"/>
+      <path d="M148 44L150 35" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="5.8" fill="none"/>
+      <path d="M148 44L150 35" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.7" fill="none"/>
+      <path d="M58 68L76 77" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+    <g id="pose-bent-calf-wall-start">
+      <use href="#ll-floor"/>
+      <use href="#ll-wall"/>
+      <g opacity=".7">
+        <g transform="translate(116 108) scale(.63)">
+          <g transform="translate(0 0) rotate(3.47) scale(1 0.89)">
+            <use href="#ll-shin"/>
+          </g>
+        </g>
+        <use href="#ll-foot" transform="translate(114 141) rotate(0) scale(0.65 0.65)"/>
+        <path d="M89 76L116 108" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+        <path d="M89 76L116 108" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+        <path d="M89 76L100.0 89.0" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      </g>
+      <use href="#ll-torso" transform="translate(89 76) rotate(8) scale(1 1)"/>
+      <g transform="translate(79 109) scale(.63)">
+        <g transform="translate(0 0) rotate(12.34) scale(1 0.88)">
+          <use href="#ll-shin"/>
+          <use href="#ll-deep-calf"/>
+        </g>
+      </g>
+      <use href="#ll-foot" transform="translate(72 141) rotate(0) scale(0.65 0.65)"/>
+      <path d="M89 76L79 109" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+      <path d="M89 76L79 109" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+      <path d="M89 76L84.1 92.3" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      <path d="M94 39L123 41L149 43" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="10" fill="none"/>
+      <path d="M94 39L123 41L149 43" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="7.5" fill="none"/>
+      <path d="M148 44L150 35" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="5.8" fill="none"/>
+      <path d="M148 44L150 35" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.7" fill="none"/>
+    </g>
+    <g id="pose-bent-calf-wall-end">
+      <use href="#ll-floor"/>
+      <use href="#ll-wall"/>
+      <g opacity=".7">
+        <g transform="translate(126 108) scale(.63)">
+          <g transform="translate(0 0) rotate(19.98) scale(1 0.94)">
+            <use href="#ll-shin"/>
+          </g>
+        </g>
+        <use href="#ll-foot" transform="translate(114 141) rotate(0) scale(0.65 0.65)"/>
+        <path d="M99 89L126 108" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+        <path d="M99 89L126 108" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+        <path d="M99 89L112.9 98.8" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      </g>
+      <use href="#ll-torso" transform="translate(99 89) rotate(12) scale(1 1)"/>
+      <g transform="translate(97 116) scale(.63)">
+        <g transform="translate(0 0) rotate(45) scale(1 0.95)">
+          <use href="#ll-shin"/>
+          <use href="#ll-deep-calf"/>
+        </g>
+      </g>
+      <use href="#ll-foot" transform="translate(72 141) rotate(0) scale(0.65 0.65)"/>
+      <path d="M99 89L97 116" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+      <path d="M99 89L97 116" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+      <path d="M99 89L97.3 105.9" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      <path d="M107 53L129 61L149 43" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="10" fill="none"/>
+      <path d="M107 53L129 61L149 43" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="7.5" fill="none"/>
+      <path d="M148 44L150 35" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="5.8" fill="none"/>
+      <path d="M148 44L150 35" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.7" fill="none"/>
+      <path d="M66 87L81 100" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+    <g id="pose-supported-calf-raise-start">
+      <use href="#ll-floor"/>
+      <use href="#ll-wall"/>
+      <g opacity=".7">
+        <g transform="translate(100 112) scale(.63)">
+          <g transform="translate(0 0) rotate(1.97) scale(1 0.78)">
+            <use href="#ll-shin"/>
+          </g>
+        </g>
+        <use href="#ll-foot" transform="translate(99 141) rotate(0) scale(0.65 0.65)"/>
+        <path d="M91 80L100 112" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+        <path d="M91 80L100 112" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+        <path d="M91 80L95.6 96.4" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      </g>
+      <use href="#ll-torso" transform="translate(91 80) rotate(0) scale(1 1)"/>
+      <g transform="translate(91 111) scale(.63)">
+        <g transform="translate(0 0) rotate(0) scale(1 0.81)">
+          <use href="#ll-shin"/>
+          <use href="#ll-rear-calf"/>
+        </g>
+      </g>
+      <use href="#ll-foot" transform="translate(91 141) rotate(0) scale(0.65 0.65)"/>
+      <path d="M91 80L91 111" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+      <path d="M91 80L91 111" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+      <path d="M91 80L91.0 97.0" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      <path d="M91 43L121 43L149 43" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="10" fill="none"/>
+      <path d="M91 43L121 43L149 43" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="7.5" fill="none"/>
+      <path d="M148 44L150 35" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="5.8" fill="none"/>
+      <path d="M148 44L150 35" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.7" fill="none"/>
+    </g>
+    <g id="pose-supported-calf-raise-end">
+      <use href="#ll-floor"/>
+      <use href="#ll-wall"/>
+      <g opacity=".7">
+        <g transform="translate(107 103) scale(.63)">
+          <g transform="translate(0 0) rotate(1.97) scale(1 0.78)">
+            <use href="#ll-shin"/>
+          </g>
+        </g>
+        <use href="#ll-foot" transform="translate(106 132) rotate(36) scale(0.65 0.65)"/>
+        <path d="M98 71L107 103" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+        <path d="M98 71L107 103" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+        <path d="M98 71L102.6 87.4" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      </g>
+      <use href="#ll-torso" transform="translate(98 71) rotate(0) scale(1 1)"/>
+      <g transform="translate(98 102) scale(.63)">
+        <g transform="translate(0 0) rotate(0) scale(1 0.81)">
+          <use href="#ll-shin"/>
+          <use href="#ll-rear-calf"/>
+        </g>
+      </g>
+      <use href="#ll-foot" transform="translate(98 132) rotate(36) scale(0.65 0.65)"/>
+      <path d="M98 71L98 102" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="14" fill="none"/>
+      <path d="M98 71L98 102" stroke="#e3ecee" stroke-linejoin="round" stroke-linecap="round" stroke-width="11.6" fill="none"/>
+      <path d="M98 71L98.0 88.0" stroke="#355762" stroke-linejoin="round" stroke-linecap="round" stroke-width="21" fill="none"/>
+      <path d="M98 34L125 38L149 43" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="10" fill="none"/>
+      <path d="M98 34L125 38L149 43" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="7.5" fill="none"/>
+      <path d="M148 44L150 35" stroke="#6d8e97" stroke-linejoin="round" stroke-linecap="round" stroke-width="5.8" fill="none"/>
+      <path d="M148 44L150 35" stroke="#eef5f6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.7" fill="none"/>
+      <path d="M72 142V118" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+    <g id="pose-band-ankle-flex-start">
+      <use href="#ll-ankle-leg"/>
+      <path d="M139 65L172 65V74L139 74Z" fill="#6482bd" stroke="#426392" stroke-width="1.5"/>
+      <use href="#ll-ankle-foot" transform="translate(111 101) rotate(21) scale(1 1)"/>
+    </g>
+    <g id="pose-band-ankle-flex-end">
+      <use href="#ll-ankle-leg"/>
+      <path d="M111 56L172 65V74L110 66Z" fill="#6482bd" stroke="#426392" stroke-width="1.5"/>
+      <use href="#ll-ankle-foot" transform="translate(111 101) rotate(-13) scale(1 1)"/>
+      <path d="M140 28Q120 13 93 27" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+    <g id="pose-toe-arch-stretch-start">
+      <g transform="translate(0 -9)">
+        <use href="#ll-foot-profile"/>
+        <use href="#ll-flat-toes" transform="translate(116 117) rotate(0) scale(1 1)"/>
+        <use href="#ll-hand" transform="translate(3 19) rotate(0) scale(1 1)"/>
+      </g>
+    </g>
+    <g id="pose-toe-arch-stretch-end">
+      <g transform="translate(0 -9)">
+        <use href="#ll-foot-profile"/>
+        <use href="#ll-flat-toes" transform="translate(116 117) rotate(-44) scale(1 1)"/>
+        <use href="#ll-hand" transform="translate(6 3) rotate(0) scale(1 1)"/>
+      </g>
+      <path d="M159 74Q158 56 129 55" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+    <g id="pose-arch-ball-roll-start">
+      <use href="#ll-floor"/>
+      <g transform="translate(21 5) scale(.91)">
+        <use href="#ll-foot-profile"/>
+        <use href="#ll-flat-toes" transform="translate(116 117) rotate(0) scale(1 1)"/>
+      </g>
+      <use href="#ll-ball" transform="translate(85 131) rotate(0) scale(1 1)"/>
+    </g>
+    <g id="pose-arch-ball-roll-end">
+      <use href="#ll-floor"/>
+      <g transform="translate(-7 5) scale(.91)">
+        <use href="#ll-foot-profile"/>
+        <use href="#ll-flat-toes" transform="translate(116 117) rotate(0) scale(1 1)"/>
+      </g>
+      <use href="#ll-ball" transform="translate(85 131) rotate(0) scale(1 1)"/>
+      <path d="M144 82H110" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+    <g id="pose-foot-towel-curl-start">
+      <path d="M7 130H173" stroke="#a1b9bf" stroke-width="1.5"/>
+      <rect x="72" y="122" width="101" height="8" rx="2" fill="#99bbd9" stroke="#6289b0" stroke-width="1.6"/>
+      <use href="#ll-foot-profile"/>
+      <use href="#ll-flat-toes" transform="translate(116 117) rotate(0) scale(1 1)"/>
+    </g>
+    <g id="pose-foot-towel-curl-end">
+      <path d="M7 130H173" stroke="#a1b9bf" stroke-width="1.5"/>
+      <path d="M72 122H99Q105 122 110 114Q117 105 124 115Q130 125 134 119Q144 96 149 118Q151 123 161 122V130H72Z" fill="#99bbd9" stroke="#6289b0" stroke-width="1.65"/>
+      <use href="#ll-foot-profile"/>
+      <path d="M110 107Q123 97 134 102Q144 105 137 116Q134 122 128 116Q125 113 121 115L109 120" fill="url(#mv-skin)" stroke="#6c8d96" stroke-width="1.6"/>
+      <path d="M112 108Q127 102 129 113M116 108Q118 104 122 113" fill="none" stroke="#92b2be"/>
+      <path d="M157 89H117" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+    <g id="pose-toe-fan-start">
+      <use href="#ll-foot-top"/>
+      <use href="#ll-toe" transform="translate(62 52) rotate(0) scale(1.36 1.36)"/>
+      <use href="#ll-toe" transform="translate(82 48) rotate(0) scale(1.05 1.05)"/>
+      <use href="#ll-toe" transform="translate(97 52) rotate(0) scale(0.91 0.91)"/>
+      <use href="#ll-toe" transform="translate(109 57) rotate(0) scale(0.8 0.8)"/>
+      <use href="#ll-toe" transform="translate(120 64) rotate(0) scale(0.71 0.71)"/>
+    </g>
+    <g id="pose-toe-fan-end">
+      <use href="#ll-foot-top"/>
+      <use href="#ll-toe" transform="translate(62 52) rotate(-31) scale(1.36 1.36)"/>
+      <use href="#ll-toe" transform="translate(82 48) rotate(-11) scale(1.05 1.05)"/>
+      <use href="#ll-toe" transform="translate(97 52) rotate(9) scale(0.91 0.91)"/>
+      <use href="#ll-toe" transform="translate(109 57) rotate(18) scale(0.8 0.8)"/>
+      <use href="#ll-toe" transform="translate(120 64) rotate(32) scale(0.71 0.71)"/>
+      <path d="M47 12L23 28" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+      <path d="M134 27L156 45" fill="none" stroke="#df7426" stroke-width="2.9" stroke-linecap="round" marker-end="url(#ll-tip)"/>
+    </g>
+  </defs>
+</svg>

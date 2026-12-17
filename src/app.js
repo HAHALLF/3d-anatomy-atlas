@@ -164,6 +164,8 @@ async function boot() {
     足部: [96, 55, -22, 300, 112, 'm59', 'm151', 'm52', 'b5', 'm104'],
   }
   let region = '全身'
+  let pairedLimbs = false
+  let footExercise = false
   const supports = ['m131', 'm159']
   const kneeBones = ['b87', 'b35', 'b122', 'b36']
   const kneeOrder = [
@@ -350,12 +352,14 @@ async function boot() {
     if (footSurface() && (lowerLeg.includes(p.k) || (soleDeep() && ['l121', 'm286'].includes(p.k))))
       return false
     if (preset?.[0] === '掌深层' && p.k === 'm285') return false
+    if (footExercise && region === '足部' && p.r === '小腿' && !['m79', 'm81'].includes(p.k))
+      return false
     if (region === '膝部') {
       if (p.s !== side || !isKnee(p)) return false
       if (kneeMode === 'supports') return kneeBones.includes(p.k) || supports.includes(p.k)
       if (kneeMode === 'joint') return insideKnee.includes(p.k) || ['b122', 'b36'].includes(p.k)
-    } else if (limbs[region]) {
-      if (p.s !== side) return false
+    } else if (limbs[region] && !(pairedLimbs && (region === '上臂' || region === '大腿'))) {
+      if (p.s !== side && !pairedLimbs) return false
       const joint = region === '上臂' ? upperJoint : region === '大腿' ? hipJoint : []
       const nearKnee = p.r === '膝部' && ['大腿', '小腿'].includes(region)
       const nearby = level === LIG && (p.l === LIG ? jointPart(p) : region === '小腿' && p.k === 'b87')
@@ -722,6 +726,7 @@ async function boot() {
         i = rank.indexOf(p.k)
       t.score =
         (active === p ? 500 : 0) +
+        (p.u.state.value >= 2 ? 130 : 0) +
         (p.l === level ? 80 : 0) +
         (i < 0 ? 0 : 32 - i) +
         Math.log(t.n) * 1.3 +
@@ -799,8 +804,10 @@ async function boot() {
       }
     }
   }
+  let destination
   function moveTo(angle = yaw, tilt = pitch, at = center.clone(), size = zoom) {
     cancelAnimationFrame(animation)
+    destination = { angle, tilt, at, size }
     const y0 = yaw,
       p0 = pitch,
       c0 = center.clone(),
@@ -816,6 +823,7 @@ async function boot() {
       zoom = s0 + (size - s0) * ease
       invalidate()
       if (t < 1) animation = requestAnimationFrame(animate)
+      else destination = null
     }
     animation = requestAnimationFrame(animate)
   }
@@ -1169,9 +1177,11 @@ async function boot() {
           if (p) {
             if (!allowed(p)) shown.add(p)
             if (active.s !== s) {
-              const at = center.clone()
+              // Mirror the intended destination even if the previous camera transition is still running.
+              const goal = destination || { angle: yaw, tilt: pitch, at: center, size: zoom }
+              const at = goal.at.clone()
               at.x *= -1
-              moveTo(-yaw, pitch, at, zoom)
+              moveTo(-goal.angle, goal.tilt, at, goal.size)
             }
             select(p)
           }
@@ -1188,16 +1198,92 @@ async function boot() {
       .flatMap((row) => [...row.muscles, ...(row.secondary || [])]),
   )
   const exerciseParts = parts.filter((p) => exerciseKeys.has(p.k))
+  // The exercise region may describe a joint, while the selected muscle spans another region.
+  function exerciseView(p, move) {
+    const r = p.r
+    const k = p.k
+    if (r === '肩背') {
+      if (k === 'm9') moveTo(side * 1.25, 0, new T.Vector3(60 * side, 490, 0), frameZoom(480, 500))
+      return
+    }
+    const both = move.bilateral && !!limbs[r]
+    let [x, y, z, span, angle] = regions[r]
+    let tilt = 0,
+      across = span
+    if (r === '头颈') {
+      angle = k === 'm250' ? 122 : ['m149', 'm150'].includes(k) ? 180 : 12
+      y = 1498
+      span = 295
+    }
+    if (r === '胸腹') {
+      if (['m68', 'm118', 'm331'].includes(k)) angle = 132
+      y = /胸大肌/.test(p.cn) ? 1320 : 1130
+      span = 500
+    }
+    if (r === '腰盆') {
+      angle = ['m96', 'm203'].includes(k) ? 168 : ['m88', 'm89', 'm90'].includes(k) ? 41 : 0
+      y = ['m99', 'm167', 'm208'].includes(k) ? 1050 : 962
+      span = 510
+    }
+    if (r === '上臂' || r === '前臂') {
+      angle = /肱三头|肘肌|腕.*伸肌|指伸肌/.test(p.cn) ? 28 : 158
+      if (both) {
+        x = 0
+        angle = angle < 90 ? 0 : 180
+        across = 655
+      }
+    }
+    if (r === '手部') {
+      angle = k === 'm53' ? 4 : 176
+      span = 245
+    }
+    if (r === '大腿' || r === '小腿') {
+      angle = /半腱|半膜|股二头|腓肠|比目鱼|趾长屈肌/.test(p.cn)
+        ? 6
+        : /收肌|股薄肌/.test(p.cn)
+          ? 228
+          : 163
+      if (r === '大腿') {
+        y = 662
+        span = 650
+      }
+      if (both) {
+        x = 0
+        angle = angle < 90 ? 0 : 180
+      }
+    }
+    if (r === '足部') {
+      angle = 90
+      tilt = k === 'm52' ? 1.34 : -1.34
+      span = 198
+      across = 308
+    }
+    moveTo(
+      (side * angle * Math.PI) / 180,
+      tilt,
+      new T.Vector3(x * side, y - 855, z),
+      frameZoom(span, across),
+    )
+  }
   const stretchPanel = setupExercises(exercises, {
+    areas: Object.keys(regions),
+    currentArea: () => region,
     nameOf: (id) => text[id][0],
-    refresh: invalidate,
+    refresh: () => {
+      const both = !!(stretchPanel.movement()?.bilateral && limbs[region])
+      const sole = !!(stretchPanel.movement() && region === '足部')
+      if (pairedLimbs === both && footExercise === sole) return invalidate()
+      footExercise = sole
+      pairedLimbs = both
+      sync()
+    },
     changeSide: (s) => sBtns[s === 1 ? 1 : 0].click(),
-    selectMuscle: (id) => {
+    selectMuscle: (id, move) => {
       const muscle = find(id)
-      region = '肩背'
+      region = move.region === '膝部' && isKnee(muscle) ? '膝部' : muscle.r
       applyLayer(trio.includes(id) ? COMPARE : muscle.l, true)
       select(muscle)
-      if (id === 'm9') moveTo(side * 1.25, 0, new T.Vector3(60 * side, 490, 0), frameZoom(480, 500))
+      exerciseView(muscle, move)
       return muscle
     },
   })
@@ -1425,6 +1511,7 @@ async function boot() {
     moved = false
   function adjust(r, x = w / 2, y = h / 2) {
     cancelAnimationFrame(animation)
+    destination = null
     let old = zoom
     zoom = Math.min(180, Math.max(0.55, zoom * r))
     pan((x - w / 2) * (old / zoom - 1), (y - h / 2) * (old / zoom - 1))
@@ -1449,6 +1536,7 @@ async function boot() {
   }
   canvas.onpointerdown = (e) => {
     cancelAnimationFrame(animation)
+    destination = null
     press = point(e)
     pointers.set(e.pointerId, press)
     moved = pointers.size > 1
@@ -1532,6 +1620,10 @@ async function boot() {
   new ResizeObserver(resize).observe(field)
   sync(true)
   function fromHash() {
+    if (location.hash === '#exercises') {
+      stretchPanel.openLibrary('全身')
+      return
+    }
     const movement = location.hash.match(/^#(stretch|strength)(?:\/([a-z-]+))?$/)
     if (movement) {
       side = 1

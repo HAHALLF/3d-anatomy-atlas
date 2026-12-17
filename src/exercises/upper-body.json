@@ -1,0 +1,182 @@
+[
+  {
+    "type": "stretch",
+    "region": "头颈",
+    "id": "neck-flexion",
+    "muscles": ["m248", "m249"],
+    "secondary": ["m224"],
+    "name": "坐姿轻低头",
+    "view": "侧面",
+    "bilateral": true,
+    "duration": "最多 10 秒",
+    "poses": ["坐直，目视前方", "下巴靠近胸口"],
+    "steps": [
+      "坐稳，放松双肩，目视前方。",
+      "缓慢低头，让下巴靠近胸口，上背保持直立。",
+      "颈后有轻微牵拉感时停住，随后慢慢回到正中。"
+    ],
+    "tip": "不必碰到胸口，别用手按压头部。",
+    "source": "英国 NHS",
+    "url": "https://msk-bexley.nhs.uk/conditions/neck-pain/mechanical-neck-pain"
+  },
+  {
+    "type": "stretch",
+    "region": "头颈",
+    "id": "chin-retraction",
+    "muscles": ["m214", "m213"],
+    "name": "坐姿收下巴",
+    "view": "侧面",
+    "bilateral": true,
+    "duration": "短暂停留",
+    "poses": ["眼睛平视", "头部水平后移"],
+    "steps": [
+      "坐直，放松肩膀，目光水平看向前方。",
+      "将下巴轻轻往回收，让头部整体水平后移。",
+      "后脑勺下方有轻微牵拉感时停住，再缓慢放松。"
+    ],
+    "tip": "避免低头或仰头，保持肩膀不动。",
+    "source": "剑桥大学医院",
+    "url": "https://www.cuh.nhs.uk/patient-information/neck-exercises-and-advice/"
+  },
+  {
+    "type": "strength",
+    "region": "头颈",
+    "id": "neck-front-press",
+    "muscles": ["m150", "m149"],
+    "secondary": ["m250"],
+    "name": "颈部前向等长练习",
+    "view": "侧面",
+    "bilateral": true,
+    "equipment": "徒手",
+    "poses": ["手掌轻贴前额", "向前轻抵，头不动"],
+    "steps": [
+      "坐直，目视前方，一只手的手掌轻贴前额。",
+      "前额轻轻向前抵住手掌，手给出相等的阻力，让头颈保持不动。",
+      "自然呼吸，约 5 秒后慢慢卸力，放下手臂。"
+    ],
+    "tip": "只用很小的力，不低头、不屏气。",
+    "source": "英国 NHS",
+    "url": "https://msk-bexley.nhs.uk/conditions/neck-pain/mechanical-neck-pain"
+  },
+  {
+    "type": "strength",
+    "region": "头颈",
+    "id": "neck-back-press",
+    "muscles": ["m224", "m249"],
+    "secondary": ["m248"],
+    "name": "颈部后向等长练习",
+    "view": "侧面",
+    "bilateral": true,
+    "equipment": "徒手",
+    "poses": ["手掌轻贴后脑", "向后轻抵，头不动"],
+    "steps": [
+      "坐直，目视前方，一只手的手掌贴在后脑勺。",
+      "后脑勺向后轻抵手掌，手掌轻轻抵住，保持头颈位置不变。",
+      "自然呼吸，约 5 秒后缓慢卸力，放松手臂。"
+    ],
+    "tip": "别仰头或用力推头，不让头颈承受身体重量。",
+    "source": "英国 NHS",
+    "url": "https://msk-bexley.nhs.uk/conditions/neck-pain/mechanical-neck-pain"
+  },
+  {
+    "type": "stretch",
+    "region": "胸腹",
+    "id": "doorway-chest-stretch",
+    "muscles": ["m251", "m28"],
+    "name": "门框扩胸拉伸",
+    "view": "正面",
+    "bilateral": true,
+    "duration": "最多 30 秒",
+    "frames": [3, 1],
+    "poses": ["双臂扶住门框", "向前迈一小步"],
+    "steps": [
+      "站在门口，双肘弯曲，前臂分别贴住门框两侧。",
+      "一脚向前迈一小步，让胸口随身体轻轻前移。",
+      "胸前有轻微牵拉感时停住，再退回原位，放下手臂。"
+    ],
+    "tip": "双肩放松，避免挺腰或强行把肩向后压。",
+    "source": "英国 NHS",
+    "url": "https://www.plymouthhospitals.nhs.uk/display-pil/pil-physiotherapy-for-breast-surgery-7032/"
+  },
+  {
+    "type": "stretch",
+    "region": "胸腹",
+    "id": "side-reach",
+    "muscles": ["m68", "m118"],
+    "name": "举臂体侧伸展",
+    "view": "正面",
+    "duration": "5 次自然呼吸",
+    "poses": ["站稳，双肩放松", "举{同}臂，向{对}侧弯"],
+    "steps": [
+      "双脚分开站稳，{对}手轻扶腰侧。",
+      "{同}臂向上伸，身体缓慢向{对}侧弯，保持胸口朝前。",
+      "感受{同}侧肋骨下方到腰侧的轻微牵拉，缓慢回正并放下手臂。"
+    ],
+    "tip": "避免前倾或转身，不要用力压向一侧。",
+    "source": "英国 NHS",
+    "url": "https://www.leedsth.nhs.uk/patients/resources/physiotherapy-exercises-for-breast-pain-with-chest-wall-musculoskeletal-symptoms/"
+  },
+  {
+    "type": "strength",
+    "region": "胸腹",
+    "id": "wall-push-up",
+    "muscles": ["m251", "m28"],
+    "secondary": ["m129", "m145"],
+    "name": "靠墙俯卧撑",
+    "view": "侧面",
+    "bilateral": true,
+    "equipment": "稳固墙面",
+    "frames": [1, 3],
+    "poses": ["双手撑墙", "屈肘靠近墙面"],
+    "steps": [
+      "面向墙站稳，双手在肩高处撑墙，间距略宽于肩。",
+      "轻收腹部，缓慢弯曲双肘，让胸口向墙面靠近。",
+      "用手掌推墙，慢慢伸展双肘，让身体整体回到起始姿势。"
+    ],
+    "tip": "头、背和腿保持一条直线，避免探头或塌腰。",
+    "source": "梅奥诊所",
+    "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674"
+  },
+  {
+    "type": "strength",
+    "region": "胸腹",
+    "id": "knee-push-up",
+    "muscles": ["m251", "m28", "m0"],
+    "secondary": ["m129", "m145"],
+    "name": "跪姿俯卧撑",
+    "view": "斜前方",
+    "bilateral": true,
+    "equipment": "软垫",
+    "frames": [3, 2, 1],
+    "poses": ["双膝支撑", "缓慢屈肘", "胸口下落"],
+    "steps": [
+      "双膝跪在软垫上，双手撑地，间距略宽于肩，目视地面。",
+      "轻轻收腹，头、躯干和大腿保持一条直线，屈肘让胸口缓慢下降。",
+      "在能稳定控制的位置停住，双手推地，缓慢伸肘还原。"
+    ],
+    "tip": "不要塌腰或抬头，膝盖不适时跳过。",
+    "source": "梅奥诊所",
+    "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674"
+  },
+  {
+    "type": "strength",
+    "region": "胸腹",
+    "id": "plank",
+    "muscles": ["m211", "m331"],
+    "secondary": ["m68", "m118"],
+    "name": "前臂平板支撑",
+    "view": "斜前方",
+    "bilateral": true,
+    "equipment": "软垫",
+    "frames": [3, 1],
+    "poses": ["前臂、双膝撑地", "脚尖撑地，抬起膝盖"],
+    "steps": [
+      "双膝和前臂撑在软垫上，双肘位于肩下，目视地面。",
+      "轻收腹部，以脚尖支撑，双膝离地，让头、躯干和双腿保持一条直线。",
+      "自然呼吸，在还能保持姿势时慢慢放下双膝。"
+    ],
+    "tip": "避免塌腰、抬高臀部或屏气。",
+    "source": "克利夫兰医学中心",
+    "url": "https://health.clevelandclinic.org/plank-exercise-benefits"
+  }
+]

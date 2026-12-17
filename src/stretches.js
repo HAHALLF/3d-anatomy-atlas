@@ -1,5 +1,5 @@
 // Exercise selection follows the 3D structure and its anatomical side.
-function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
+function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, areas, currentArea }) {
   const panel = $('stretch-panel'),
     large = $('stretch-large'),
     trigger = $('stretch-open')
@@ -10,13 +10,46 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
   const types = Object.keys(groups)
   const targets = (row) => [...row.muscles, ...(row.secondary || [])]
   const matches = (row, key) => targets(row).includes(key)
-  const related = (type, key) =>
-    groups[type].find((row) => row.muscles.includes(key)) ||
-    groups[type].find((row) => matches(row, key))
+  const search = $('exercise-search')
+  const catalog = $('exercise-library')
+  const inArea = (kind, area) =>
+    area === '全身' ? groups[kind] : groups[kind].filter((row) => row.region === area)
+  const related = (kind, key, area) => {
+    const rows = inArea(kind, area)
+    return rows.find((row) => row.muscles.includes(key)) || rows.find((row) => matches(row, key))
+  }
   let current,
     type = 'stretch',
     move,
-    navigating = false
+    navigating = false,
+    returnToMove = false,
+    area = '全身'
+  const filters = areas.map((name) =>
+    btn(
+      $('exercise-regions'),
+      name,
+      () => {
+        area = name
+        renderLibrary()
+      },
+      '',
+      name,
+    ),
+  )
+  const normalized = (value) => value.toLowerCase().replace(/[\s-]/g, '')
+  const terms = new Map(
+    Object.values(groups)
+      .flat()
+      .map((row) => [
+        row,
+        normalized([row.region, row.name, row.id, row.equipment, ...targets(row).map(nameOf)].join(' ')),
+      ]),
+  )
+  search.oninput = renderLibrary
+  function filterBy(name) {
+    area = areas.includes(name) ? name : '全身'
+    search.value = ''
+  }
   const modelButton = $('exercise-model')
   function setModelMode(enabled) {
     const compact = enabled && mobile.matches
@@ -37,6 +70,7 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
       refresh()
     }
     setModelMode(false)
+    catalog.setAttribute('aria-expanded', 'false')
     trigger.setAttribute('aria-expanded', 'false')
   }
   function show() {
@@ -47,6 +81,7 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
       else panel.show()
       activeTab.removeAttribute('autofocus')
     }
+    catalog.setAttribute('aria-expanded', 'true')
     trigger.setAttribute('aria-expanded', 'true')
     refresh()
   }
@@ -60,15 +95,21 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
       .filter(Boolean)
       .join(' · ')
     if (!changed) return
+    const browsing = panel.open && !list.hidden
     if (trigger.hidden) {
       move = null
-      close()
-      return
+      if (!browsing) return close()
+    } else if (!move || !matches(move, part.k)) {
+      const first = counts[0] ? 'stretch' : 'strength'
+      const preferred = panel.open ? type : first
+      move =
+        related(preferred, part.k, currentArea()) ||
+        related(first, part.k, currentArea()) ||
+        related(preferred, part.k, '全身') ||
+        related(first, part.k, '全身')
+      if (!browsing) type = move.type
     }
-    if (!move || !matches(move, part.k)) {
-      type = panel.open && related(type, part.k) ? type : counts[0] ? 'stretch' : 'strength'
-      move = related(type, part.k)
-    }
+    if (browsing) filterBy(currentArea())
     if (panel.open) render()
   }
   function poseFor(row, i, mirror = false) {
@@ -86,8 +127,11 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
     return svg
   }
   function renderLibrary() {
-    list.replaceChildren()
-    const rows = groups[type]
+    const query = normalized(search.value)
+    filters.forEach((b, i) => mark(b, areas[i] === area))
+    const filtered = (key) => inArea(key, area).filter((row) => terms.get(row).includes(query))
+    for (const key of types) $('type-' + key).querySelector('span').textContent = filtered(key).length
+    const rows = filtered(type)
     const linked = rows.filter((row) => matches(row, current.k))
     const others = rows.filter((row) => !linked.includes(row))
     const heading = (label) => {
@@ -95,16 +139,7 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
       h.textContent = label
       list.append(h)
     }
-    if (linked.length) heading('与' + current.cn + '相关 · ' + linked.length)
-    else if (move)
-      heading(
-        current.cn +
-          '暂无对应的' +
-          (type === 'strength' ? '力量训练' : '拉伸动作') +
-          '，以下为其他肩背动作。',
-      )
-    for (const row of [...linked, ...others]) {
-      if (linked.length && row === others[0]) heading('其他肩背动作')
+    function add(row) {
       const item = document.createElement('button')
       item.dataset.exercise = row.id
       item.append(poseFor(row, row.poses.length - 1))
@@ -117,20 +152,80 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
       item.onclick = () => choose(row, matches(row, current.k) ? current.k : row.muscles[0])
       list.append(item)
     }
+    list.replaceChildren()
+    if (!rows.length) {
+      heading('当前筛选下没有匹配的动作。')
+      for (const key of types) {
+        const n = groups[key].filter((row) => terms.get(row).includes(query)).length
+        if (!n) continue
+        const caption = '查看全身' + (key === 'strength' ? '力量训练' : '拉伸活动') + ' · ' + n
+        btn(
+          list,
+          caption,
+          () => {
+            type = key
+            area = '全身'
+            render()
+          },
+          '',
+          caption,
+        )
+      }
+      btn(
+        list,
+        '重置筛选',
+        () => {
+          filterBy('全身')
+          renderLibrary()
+        },
+        '',
+        '清除筛选，查看全身',
+      )
+    } else {
+      if (linked.length) {
+        heading('与' + current.cn + '相关 · ' + linked.length)
+        linked.forEach(add)
+      } else if (!query && move && area === move.region) {
+        heading(
+          current.cn +
+            '暂无对应的' +
+            (type === 'strength' ? '力量训练' : '拉伸活动') +
+            '，以下为其他' +
+            area +
+            '动作。',
+        )
+      }
+      for (const name of areas.slice(1)) {
+        const section = others.filter((row) => row.region === name)
+        if (!section.length) continue
+        if (area === '全身' || linked.length)
+          heading((area !== '全身' ? '其他' : '') + name + '动作 · ' + section.length)
+        section.forEach(add)
+      }
+    }
     list.scrollTop = 0
   }
   function render() {
     const browsing = !list.hidden
     body.hidden = browsing
+    $('exercise-filters').hidden = !browsing
     for (const key of types) mark($('type-' + key), key === type)
     contents.setAttribute('aria-expanded', String(browsing))
-    $('exercise-browse').textContent = browsing ? (move ? '收起目录' : '关闭目录') : '动作目录'
+    $('exercise-browse').textContent = browsing
+      ? returnToMove && move
+        ? '返回动作'
+        : '关闭目录'
+      : '动作目录'
     modelButton.hidden = browsing
     $('stretch-prev').hidden = $('stretch-next').hidden = browsing
-    $('stretch-count').textContent = browsing
-      ? ''
-      : groups[type].indexOf(move) + 1 + ' / ' + groups[type].length
+    $('stretch-count').textContent = ''
     if (browsing) return renderLibrary()
+    returnToMove = true
+    for (const key of types)
+      $('type-' + key).querySelector('span').textContent = inArea(key, move.region).length
+    const rows = inArea(type, move.region)
+    $('stretch-count').textContent = rows.indexOf(move) + 1 + ' / ' + rows.length
+    $('exercise-area').textContent = move.region
     const right = current.s === 1,
       training = type === 'strength'
     const side = right ? '右' : '左'
@@ -140,11 +235,12 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
     $('stretch-move').textContent = move.name
     $('stretch-sides').hidden = !!move.bilateral
     $('stretch-both').hidden = !move.bilateral
+    $('stretch-both').textContent = move.sideLabel || '双侧同步'
     mark($('stretch-right'), right)
     mark($('stretch-left'), !right)
     $('stretch-view').textContent = move.view + '示意'
     $('stretch-zone').hidden = !!move.frames
-    $('stretch-zone').textContent = training ? '发力区域' : '牵拉区域'
+    $('stretch-zone').textContent = training ? '发力区域' : '相关区域'
     const figure = $('stretch-figure')
     figure.replaceChildren()
     for (const [i, caption] of move.poses.entries()) {
@@ -191,7 +287,7 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
     )
     $('stretch-clock').toggleAttribute('hidden', training)
     $('stretch-duration').textContent = training ? move.equipment : move.duration
-    $('stretch-pace').textContent = training ? '· 轻阻力，缓慢还原' : '· 保持呼吸，以舒适为限'
+    $('stretch-pace').textContent = training ? '· 保持呼吸，缓慢还原' : '· 保持呼吸，以舒适为限'
     $('stretch-tip').textContent = move.tip
     $('stretch-source').textContent = move.source + ' ↗'
     $('stretch-source').href = move.url
@@ -200,7 +296,8 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
       $('exercise-original').href =
         'https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/' +
         move.id
-      $('exercise-upstream').hidden = move.id !== 'lateral-raise'
+      $('exercise-upstream').hidden = !move.upstream
+      if (move.upstream) $('exercise-origin-link').href = move.upstream
     }
     body.scrollTop = 0
     $('stretch-large-title').textContent = label + current.cn + ' · ' + move.name
@@ -211,11 +308,12 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
     // Layer presets may temporarily select another muscle. Only render the final selection.
     navigating = true
     try {
-      current = selectMuscle(key)
+      current = selectMuscle(key, row)
     } finally {
       navigating = false
     }
     move = row
+    type = row.type
     list.hidden = true
     update(current)
     render()
@@ -224,22 +322,22 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
   function browse() {
     setModelMode(false)
     list.hidden = !list.hidden
-    if (list.hidden && (!move || !groups[type].includes(move))) {
-      if (!move) return close()
-      type = types.find((key) => groups[key].includes(move))
-    }
+    if (list.hidden) {
+      if (!returnToMove || !move) return close()
+      type = move.type
+    } else filterBy(move.region)
     render()
     show()
   }
   for (const key of types) {
     const tab = $('type-' + key)
-    tab.querySelector('span').textContent = groups[key].length
     tab.onclick = () => {
       if (type === key) return
       type = key
-      const row = related(type, current.k)
+      const row = move && related(type, current.k, move.region)
       if (list.hidden && row) choose(row, current.k)
       else {
+        if (list.hidden) filterBy(move.region)
         setModelMode(false)
         list.hidden = false
         render()
@@ -249,20 +347,21 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
   }
   trigger.onclick = () => {
     if (!move) return
-    type = types.find((key) => groups[key].includes(move))
-    list.hidden = true
-    render()
-    show()
+    choose(move, current.k)
   }
-  $('exercise-library').onclick = () => {
+  function openLibrary(name) {
+    returnToMove = panel.open && list.hidden
+    setModelMode(false)
+    filterBy(name)
     list.hidden = false
     render()
     show()
   }
+  catalog.onclick = () => openLibrary(currentArea())
   contents.onclick = browse
   $('stretch-close').onclick = close
   function step(n) {
-    const rows = groups[type]
+    const rows = inArea(type, move.region)
     choose(rows[(rows.indexOf(move) + rows.length + n) % rows.length])
   }
   $('stretch-prev').onclick = () => step(-1)
@@ -309,6 +408,7 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh }) {
     update,
     close,
     handleKey,
+    openLibrary,
     launch(key, id) {
       type = key
       setModelMode(false)

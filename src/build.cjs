@@ -5,7 +5,16 @@ const esbuild = require('esbuild')
 const { Script } = require('node:vm')
 const { meta, bytes } = require('./geometry.json')
 const text = require('./descriptions.json')
-const exercises = { stretch: require('./stretches.json'), strength: require('./strength.json') }
+const sources = require('./illustrations/workout-guide/sources.json')
+const exercises = { stretch: [], strength: [] }
+// Keep the original #stretch and #strength entry points on the shoulder examples.
+for (const pack of ['shoulder', 'upper-body', 'hip-thigh', 'arm', 'lower-leg']) {
+  for (const move of require('./exercises/' + pack + '.json')) {
+    if (!Object.hasOwn(exercises, move.type)) throw Error('Unknown exercise type: ' + move.id)
+    if (Object.hasOwn(sources, move.id)) move.upstream = sources[move.id]
+    exercises[move.type].push(move)
+  }
+}
 
 const root = path.resolve(__dirname, '..')
 const read = (name) => fs.readFileSync(path.resolve(root, name), 'utf8')
@@ -49,7 +58,9 @@ function workoutFrame(slug, frame) {
     '"/>'
   )
 }
-const drawings = read('src/illustrations/stretches.svg') + read('src/illustrations/rotation.svg')
+const drawings = ['stretches', 'rotation', 'upper-body', 'arm', 'hip-thigh', 'lower-leg']
+  .map((name) => read('src/illustrations/' + name + '.svg'))
+  .join('\n')
 const frames = []
 const identifiers = new Set()
 for (const [type, moves] of Object.entries(exercises)) {
@@ -74,7 +85,8 @@ for (const [type, moves] of Object.entries(exercises)) {
     const targets = [...muscles, ...secondary]
     if (
       new Set(targets).size !== targets.length ||
-      targets.some((k) => text[k]?.[1] !== '肩背' || text[k][2] > 2)
+      !move.region ||
+      targets.some((k) => !text[k] || text[k][2] > 2)
     ) {
       throw Error('Invalid exercise target in ' + id)
     }

@@ -14,6 +14,9 @@
 
 | 想看什么 | 打开后试一试 |
 | --- | --- |
+| [全身动作库](https://hahallf.github.io/3d-anatomy-atlas/#exercises) | 浏览 11 个部位的 27 个拉伸与活动练习、31 个力量训练。可按肌肉、动作名或器材搜索。 |
+| [腰盆](https://hahallf.github.io/3d-anatomy-atlas/#strength/glute-bridge) · [大腿](https://hahallf.github.io/3d-anatomy-atlas/#stretch/supine-hamstring) | 对照臀桥和仰卧大腿后侧拉伸，点选半腱肌查看同一块肌肉在两个动作中的位置。 |
+| [手部](https://hahallf.github.io/3d-anatomy-atlas/#strength/thumb-putty) · [足部](https://hahallf.github.io/3d-anatomy-atlas/#strength/foot-towel-curl) | 观察虎口夹软泥和脚趾抓毛巾时涉及的小肌肉。 |
 | [肩胛骨内缘](https://hahallf.github.io/3d-anatomy-atlas/#compare) | 对照肩胛提肌和大小菱形肌，再切回「浅层」看斜方肌的覆盖范围。 |
 | [肩背拉伸和活动](https://hahallf.github.io/3d-anatomy-atlas/#stretch) | 试试切换左右侧，放大对照起始和结束姿势。点「动作目录」查看 6 个示例。 |
 | [肩背力量训练](https://hahallf.github.io/3d-anatomy-atlas/#strength) | 从 7 个动作中选一个。试试[绳索面拉](https://hahallf.github.io/3d-anatomy-atlas/#strength/face-pull)，点大菱形肌查看斜方肌下方的结构。 |
@@ -30,12 +33,16 @@
 - **旋转和缩放**　鼠标拖动旋转，滚轮缩放，右键拖动平移。手机用一指旋转、双指缩放或平移。
 - **查找结构**　试试 `大菱形肌`、`左 ATFL` 或 `Rhomboid major`。左右按人体自身方向标记。青绿色表示选中。
 - **看清深层结构**　点击目录中的眼睛切换可见性，或点「单独查看」。按 Esc 退出单独查看。筋膜、腱膜和关节囊默认隐藏。
-- **查看动作**　点击顶部「肩背动作」，或从 15 个已关联的肌肉条目进入。目录优先列出当前肌肉相关的动作。青绿色标出重点观察的肌肉，蓝色标出协同肌肉。点肌肉名称可切到相应层次。手机上可在「看模型」和「看图示」间切换。
+- **查看动作**　点击顶部「动作库」，或从 86 个已关联的肌肉条目进入「相关动作」。目录优先列出当前肌肉相关的动作。青绿色标出重点观察的肌肉，蓝色标出协同肌肉。点肌肉名称可切到相应层次。手机上可在「看模型」和「看图示」间切换。
 - **使用范围**　动作图和说明可离线查看，打开参考资料需要网络。示例只用于了解动作和肌肉的关系。伤后仍疼痛或发力异常时，请先就医评估。
 - **离线使用**　在 [index.html](index.html) 文件页点击 **Download raw file**，用支持 WebGL 2 的现代浏览器打开下载的文件。无需安装 Node.js 或启动服务器。
 
 <details>
-<summary>预览肩背力量训练和拉伸</summary>
+<summary>预览全身动作库、膝部训练和肩背动作</summary>
+
+[![按部位筛选动作](docs/images/exercises.png)](https://hahallf.github.io/3d-anatomy-atlas/#exercises)
+
+[![坐姿主动伸膝和股四头肌](docs/images/knee-exercise.png)](https://hahallf.github.io/3d-anatomy-atlas/#strength/seated-knee-extend)
 
 [![弹力带水平拉开与肩背肌肉联动](docs/images/strength.png)](https://hahallf.github.io/3d-anatomy-atlas/#strength)
 
@@ -63,7 +70,7 @@ npm run check
 | --- | --- |
 | [src/atlas.html](src/atlas.html) | 页面模板、响应式样式和使用说明 |
 | [src/app.js](src/app.js) | Three.js 渲染、图层、镜头、搜索和交互 |
-| [拉伸](src/stretches.json) · [力量训练](src/strength.json) · [动作插图](src/illustrations) | 动作与结构的对应关系、左右方向、步骤和参考来源 |
+| [各部位的拉伸和力量训练](src/exercises) · [动作插图](src/illustrations) | 动作与结构的对应关系、左右方向、步骤和参考来源 |
 | [src/descriptions.json](src/descriptions.json) | 每项结构的中文名、区域、层级、位置和作用 |
 | [src/geometry.json](src/geometry.json) | 网格元数据和压缩后的几何数据 |
 | [src/pack.cjs](src/pack.cjs) · [src/build.cjs](src/build.cjs) | 原始模型转换和离线网页构建 |

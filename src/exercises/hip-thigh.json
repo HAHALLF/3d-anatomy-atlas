@@ -1,0 +1,238 @@
+[
+  {
+    "region": "腰盆",
+    "type": "stretch",
+    "id": "kneeling-hip-flexor-stretch",
+    "muscles": ["m203", "m96"],
+    "secondary": ["m212"],
+    "name": "半跪髋前拉伸",
+    "view": "侧面",
+    "frames": [1, 2, 3],
+    "poses": ["半跪站稳", "重心前移", "髋前轻拉"],
+    "steps": [
+      "{同}膝跪在软垫上，{对}脚向前踩稳，保持上身直立。",
+      "轻收腹，骨盆缓慢向前平移，直到{同}侧髋前有轻微牵拉感。",
+      "保持自然呼吸，再将重心慢慢移回。"
+    ],
+    "tip": "别用挺腰代替髋部前移，跪姿不适时跳过。",
+    "duration": "约 30 秒",
+    "source": "梅奥诊所",
+    "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20546848"
+  },
+  {
+    "region": "腰盆",
+    "type": "stretch",
+    "id": "knee-to-chest",
+    "muscles": ["m88", "m89", "m208"],
+    "name": "仰卧抱膝",
+    "view": "侧面",
+    "poses": ["仰卧，放松", "{同}膝靠近胸口"],
+    "steps": [
+      "仰卧，双腿自然伸展，肩颈放松。",
+      "弯曲{同}膝，双手抱住小腿上部，慢慢把膝盖带向胸口。",
+      "在臀部或腰背部有轻微牵拉感时停留，再慢慢放回。"
+    ],
+    "tip": "保持腰背贴垫，避免直接按压膝盖。",
+    "duration": "舒适时短暂停留",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/hip-conditioning-program/"
+  },
+  {
+    "region": "腰盆",
+    "type": "strength",
+    "id": "glute-bridge",
+    "muscles": ["m88"],
+    "secondary": ["m99", "m144", "m226"],
+    "name": "仰卧臀桥",
+    "view": "侧面",
+    "bilateral": true,
+    "frames": [3, 1],
+    "poses": ["屈膝踩稳", "收臀抬髋"],
+    "steps": [
+      "仰卧屈膝，双脚分开与髋同宽，脚掌踩稳，双臂放在身旁。",
+      "轻收腹和臀部，慢慢抬起骨盆，让肩、髋、膝接近一条直线。",
+      "保持骨盆平稳，稍停后缓慢放下。"
+    ],
+    "tip": "用肩背支撑上身，避免颈部承重或过度挺腰。",
+    "equipment": "徒手",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/spine-conditioning-program/"
+  },
+  {
+    "region": "腰盆",
+    "type": "strength",
+    "id": "bird-dog",
+    "muscles": ["m99", "m167"],
+    "secondary": ["m88", "m331"],
+    "name": "鸟狗式",
+    "view": "斜侧面",
+    "bilateral": true,
+    "sideLabel": "两侧交替",
+    "frames": [2, 1, 3],
+    "poses": ["四点跪撑", "对侧伸展", "回正换边"],
+    "steps": [
+      "双手在肩下，双膝在髋下，保持背部平稳。",
+      "一臂向前伸，身体稳定后将对侧腿向后伸，保持与躯干大致齐平。",
+      "缓慢回到四点跪撑，再换另一组手脚。"
+    ],
+    "tip": "避免躯干旋转或腰部下塌。",
+    "equipment": "徒手",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/spine-conditioning-program/"
+  },
+  {
+    "region": "腰盆",
+    "type": "strength",
+    "id": "clamshell",
+    "muscles": ["m89", "m88"],
+    "secondary": ["m90", "m318"],
+    "name": "侧卧蚌式开合",
+    "view": "正面",
+    "frames": [3, 2, 1],
+    "poses": ["双膝叠放", "脚跟相贴", "上膝打开"],
+    "steps": [
+      "向{对}侧卧，{同}腿在上，屈髋屈膝，双脚并拢，可用手臂托住头。",
+      "保持脚跟相贴，{同}膝向上打开，骨盆保持稳定。",
+      "在骨盆即将转动前停下，缓慢落回。"
+    ],
+    "tip": "先徒手练习，避免向后翻身。",
+    "equipment": "徒手或轻弹力圈",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/hip-conditioning-program/"
+  },
+  {
+    "region": "腰盆",
+    "type": "strength",
+    "id": "side-lying-hip-abduction",
+    "muscles": ["m89", "m90"],
+    "secondary": ["m318"],
+    "name": "侧卧抬腿",
+    "view": "正面",
+    "frames": [3, 2, 1],
+    "poses": ["侧卧叠腿", "上腿抬起", "短暂停留"],
+    "steps": [
+      "向{对}侧卧，{同}腿在上伸直，下侧腿可以稍屈。",
+      "让脚尖朝前，缓慢向上抬起{同}腿。",
+      "在骨盆仍平稳时停住，缓慢放下。"
+    ],
+    "tip": "别让脚尖朝上翻，抬腿时不歪腰。",
+    "equipment": "徒手",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/hip-conditioning-program/"
+  },
+  {
+    "region": "大腿",
+    "type": "stretch",
+    "id": "standing-quad-stretch",
+    "muscles": ["m212", "m340", "m341", "m339"],
+    "name": "站姿大腿前侧拉伸",
+    "view": "正面",
+    "frames": [3, 2, 1],
+    "poses": ["站稳", "向后屈膝", "脚跟靠近臀部"],
+    "steps": [
+      "靠墙站稳，必要时用{对}手扶墙。",
+      "弯曲{同}膝，用{同}手握住脚踝，脚跟轻轻靠近臀部。",
+      "保持两膝靠近，大腿前侧有轻微牵拉感时停住，再缓慢放下。"
+    ],
+    "tip": "保持躯干直立，不要强拉脚踝。",
+    "duration": "约 30 秒",
+    "source": "梅奥诊所",
+    "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20546848"
+  },
+  {
+    "region": "大腿",
+    "type": "stretch",
+    "id": "supine-hamstring",
+    "muscles": ["m144", "m226", "m223"],
+    "name": "仰卧大腿后侧拉伸",
+    "view": "侧面",
+    "poses": ["双手托住大腿", "慢慢伸膝"],
+    "steps": [
+      "仰卧屈膝，{对}脚踩地，抬起{同}腿，双手托在大腿后侧。",
+      "保持大腿稳定，慢慢伸直{同}膝，直到大腿后侧有轻微牵拉感。",
+      "自然呼吸，慢慢屈膝，再把脚放回地面。"
+    ],
+    "tip": "手放在大腿后方，避开膝窝。",
+    "duration": "约 30 秒",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/hip-conditioning-program/"
+  },
+  {
+    "region": "大腿",
+    "type": "stretch",
+    "id": "butterfly-stretch",
+    "muscles": ["m11", "m10", "m12", "m91"],
+    "name": "坐姿蝴蝶式",
+    "view": "正面",
+    "bilateral": true,
+    "frames": [1, 2],
+    "poses": ["脚掌相对", "双膝放松"],
+    "steps": [
+      "坐稳，双膝弯曲向外，脚掌相对。",
+      "双手握住脚或脚踝，让双膝自然向地面放松。",
+      "感受大腿内侧的轻微牵拉，随后慢慢合膝。"
+    ],
+    "tip": "背部保持舒展，不用手或肘压膝。",
+    "duration": "15–20 秒",
+    "source": "英国 NHS",
+    "url": "https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/"
+  },
+  {
+    "region": "大腿",
+    "type": "strength",
+    "id": "bodyweight-squat",
+    "muscles": ["m340", "m341", "m212", "m339"],
+    "secondary": ["m88", "m144"],
+    "name": "徒手半蹲",
+    "view": "斜前方",
+    "bilateral": true,
+    "frames": [3, 2],
+    "poses": ["双脚站稳", "向后坐髋"],
+    "steps": [
+      "双脚约与肩同宽，双臂向前伸，必要时扶稳椅背。",
+      "像向后坐椅子一样屈髋屈膝，脚跟保持贴地。",
+      "降到能稳定控制的深度，脚掌踩实，平稳站回。"
+    ],
+    "tip": "膝盖顺着脚尖方向，避免弯腰或膝内扣。",
+    "equipment": "徒手",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/knee-conditioning-program/"
+  },
+  {
+    "region": "大腿",
+    "type": "strength",
+    "id": "standing-hamstring-curl",
+    "muscles": ["m144", "m226", "m223", "m231"],
+    "name": "扶椅站姿屈膝",
+    "view": "侧面",
+    "poses": ["扶稳椅背", "脚跟向后抬"],
+    "steps": [
+      "双手扶稳固椅背，重心移到{对}脚。",
+      "双膝靠近，{同}侧大腿保持竖直，小腿向后抬起。",
+      "在无痛范围内停顿，缓慢把脚放回地面。"
+    ],
+    "tip": "不要用摆腿或挺腰带动小腿。",
+    "equipment": "椅子",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/knee-conditioning-program/"
+  },
+  {
+    "region": "大腿",
+    "type": "strength",
+    "id": "side-lying-adduction",
+    "muscles": ["m11", "m10", "m12"],
+    "secondary": ["m91"],
+    "name": "侧卧下腿内收",
+    "view": "正面",
+    "poses": ["上腿屈膝支撑", "下腿缓缓抬起"],
+    "steps": [
+      "向{同}侧卧，{同}腿伸直，{对}膝弯曲，脚掌踩在下侧腿前方。",
+      "保持骨盆稳定，将下方的{同}腿向上抬离地面一小段。",
+      "大腿内侧发力，短暂停顿后缓慢落下。"
+    ],
+    "tip": "用手支撑身体，避免借助翻身抬腿。",
+    "equipment": "徒手",
+    "source": "美国骨科医师学会",
+    "url": "https://orthoinfo.aaos.org/en/recovery/hip-conditioning-program/"
+  }
+]

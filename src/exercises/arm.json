@@ -1,0 +1,227 @@
+[
+  {
+    "type": "stretch",
+    "region": "上臂",
+    "id": "biceps-stretch",
+    "muscles": ["m143", "m230"],
+    "name": "身后伸臂",
+    "view": "侧面",
+    "bilateral": true,
+    "duration": "约 30 秒",
+    "poses": ["双手在身后相扣", "向后微抬双手"],
+    "steps": [
+      "站稳，双肩放松，双手在身后轻轻相扣。",
+      "掌心转向下方，手肘自然伸直，双手缓缓离开身体。",
+      "上臂前侧有轻微牵拉感时停住，随后慢慢放下手臂，松开双手。"
+    ],
+    "tip": "保持躯干直立，不要抬高手臂去追求幅度。",
+    "source": "迪金森学院运动指南",
+    "url": "https://www.dickinson.edu/download/downloads/id/11365/fizikaflex_exercise_guide.pdf#page=73"
+  },
+  {
+    "type": "stretch",
+    "region": "上臂",
+    "id": "triceps-stretch",
+    "muscles": ["m145", "m129", "m157"],
+    "name": "过头屈肘拉伸",
+    "view": "背面",
+    "duration": "5–10 秒",
+    "poses": ["{同}肘朝上", "{对}手轻扶{同}肘"],
+    "steps": [
+      "坐直或站稳，抬起{同}臂，屈肘让手落在脑后。",
+      "{对}手轻扶{同}肘，轻轻引向头后，让{同}手顺着上背向下。",
+      "感到{同}上臂后侧轻微牵拉时停住，松开{对}手后慢慢放下手臂。"
+    ],
+    "tip": "保持头颈自然，不压头、不挺腰。",
+    "source": "洛约拉马利蒙特大学",
+    "url": "https://admin.lmu.edu/hr/programsservices/wellbeing/ergonomics/stretches/"
+  },
+  {
+    "type": "strength",
+    "region": "上臂",
+    "id": "bicep-curl",
+    "muscles": ["m143", "m230"],
+    "secondary": ["m23"],
+    "name": "站姿哑铃弯举",
+    "view": "斜前方",
+    "bilateral": true,
+    "equipment": "轻哑铃",
+    "frames": [3, 1],
+    "poses": ["双臂自然下垂", "屈肘向肩部抬起"],
+    "steps": [
+      "站稳，双手各握一只轻哑铃，掌心朝前，肘靠近身体。",
+      "上臂保持稳定，缓慢屈肘，将哑铃举向肩部。",
+      "短暂停顿，再沿原路慢慢放下，保持手腕平直。"
+    ],
+    "tip": "不要摆动上身或把肘部向前甩。",
+    "source": "美国骨科医师学会",
+    "url": "https://www.orthoinfo.org/bodypart/shoulder/rotator-cuff-and-shoulder-conditioning-program/"
+  },
+  {
+    "type": "strength",
+    "region": "上臂",
+    "id": "dumbbell-overhead-tricep-extension",
+    "muscles": ["m145", "m129", "m157"],
+    "secondary": ["m13"],
+    "name": "坐姿过头臂屈伸",
+    "view": "斜前方",
+    "bilateral": true,
+    "equipment": "轻哑铃、稳固座椅",
+    "frames": [3, 1],
+    "poses": ["屈肘，哑铃在脑后", "向上伸肘"],
+    "steps": [
+      "坐稳，双脚踩地。双手握牢一只轻哑铃，举到头顶，缓慢屈肘让哑铃降至脑后。",
+      "上臂尽量稳定，肘尖朝前，慢慢向上伸肘。",
+      "肘部接近伸直时停住，控制哑铃沿原路回到脑后。"
+    ],
+    "tip": "哑铃与头部保持间距。举臂不适时跳过。",
+    "source": "Muscle & Strength",
+    "url": "https://www.muscleandstrength.com/exercises/two-arm-dumbbell-extension.html"
+  },
+  {
+    "type": "stretch",
+    "region": "前臂",
+    "id": "wrist-flexors-stretch",
+    "muscles": ["m75", "m93", "m338"],
+    "name": "掌心向下抬手",
+    "view": "侧面",
+    "duration": "缓慢往返",
+    "poses": ["掌心向下", "手指向上"],
+    "steps": [
+      "坐在桌旁，{同}前臂掌心向下平放，手腕和手伸出桌沿。",
+      "保持前臂贴桌，慢慢抬起手背，指尖转向上方。",
+      "感到前臂掌侧轻微牵拉时，放松手腕回到起始位置。"
+    ],
+    "tip": "主动活动手腕，不用另一只手掰手指。",
+    "source": "英国 NHS",
+    "url": "https://www.southtees.nhs.uk/resources/wrist-range-of-movement/"
+  },
+  {
+    "type": "stretch",
+    "region": "前臂",
+    "id": "wrist-extensors-stretch",
+    "muscles": ["m57", "m56", "m92", "m337"],
+    "name": "掌心向下屈腕",
+    "view": "侧面",
+    "duration": "缓慢往返",
+    "poses": ["掌心向下", "手指向下"],
+    "steps": [
+      "坐在桌旁，{同}前臂掌心向下平放，手腕和手伸出桌沿。",
+      "手指放松，让手掌向下弯，指尖朝向地面。",
+      "前臂背侧有轻微牵拉感时，缓慢抬手回到起始位置。"
+    ],
+    "tip": "前臂保持贴桌，避免手腕向两侧偏斜。",
+    "source": "英国 NHS",
+    "url": "https://www.southtees.nhs.uk/resources/wrist-range-of-movement/"
+  },
+  {
+    "type": "strength",
+    "region": "前臂",
+    "id": "supported-wrist-flexion",
+    "muscles": ["m75", "m93", "m338"],
+    "secondary": ["m186"],
+    "name": "掌心向上屈腕",
+    "view": "侧面",
+    "equipment": "轻哑铃、桌子",
+    "poses": ["掌心向上，放低手", "卷起手腕"],
+    "steps": [
+      "坐在桌旁，{同}手握轻哑铃，掌心向上。前臂靠在桌面，手腕伸出桌沿。",
+      "让手稍稍下垂，再屈腕将哑铃缓慢抬起。",
+      "前臂保持贴桌，控制哑铃慢慢落回起始位置。"
+    ],
+    "tip": "握牢哑铃，避免手指松开或手肘抬起。",
+    "source": "英国 NHS",
+    "url": "https://www.kentcht.nhs.uk/leaflet/wrist-strength/"
+  },
+  {
+    "type": "strength",
+    "region": "前臂",
+    "id": "supported-wrist-extension",
+    "muscles": ["m57", "m56", "m92", "m337"],
+    "secondary": ["m61"],
+    "name": "掌心向下伸腕",
+    "view": "侧面",
+    "equipment": "轻哑铃、桌子",
+    "poses": ["掌心向下，手腕平直", "抬起手背"],
+    "steps": [
+      "坐稳，{同}手握轻哑铃，掌心向下。前臂靠在桌面，手腕伸出桌沿。",
+      "从手腕平直的位置开始，慢慢抬高手背。",
+      "前臂保持贴桌，将哑铃缓慢放到手腕平直的位置。"
+    ],
+    "tip": "只活动手腕，手肘不要跟着抬起。",
+    "source": "英国 NHS",
+    "url": "https://www.kentcht.nhs.uk/leaflet/wrist-strength/"
+  },
+  {
+    "type": "stretch",
+    "region": "手部",
+    "id": "finger-spread",
+    "muscles": ["m53", "m185", "m5"],
+    "name": "手指分合",
+    "view": "手背",
+    "duration": "张开约 3 秒",
+    "poses": ["四指并拢", "手指轻轻分开"],
+    "steps": [
+      "{同}手掌心向下，平放在桌上，四指自然并拢。",
+      "手指贴着桌面，以中指为中心，向两侧轻轻分开。",
+      "舒适范围内稍停，再把手指缓慢并拢。"
+    ],
+    "tip": "这是手指活动练习，不用另一只手帮忙撑开。",
+    "source": "英国 NHS",
+    "url": "https://www.royalberkshire.nhs.uk/media/r3umes1s/finger-exercises_mar26.pdf#page=1"
+  },
+  {
+    "type": "stretch",
+    "region": "手部",
+    "id": "thumb-slide",
+    "muscles": ["m173", "m328"],
+    "name": "拇指沿桌滑开",
+    "view": "手背",
+    "duration": "缓慢往返",
+    "poses": ["拇指靠近食指", "拇指向外滑开"],
+    "steps": [
+      "把{同}手和前臂平放于桌面，掌心向下，拇指靠近食指。",
+      "让拇指贴着桌面向外滑，慢慢张开虎口。",
+      "其余手指放松，在舒适范围内停一下，再将拇指滑回。"
+    ],
+    "tip": "手掌贴住桌面，不要强拉拇指。",
+    "source": "英国 NHS",
+    "url": "https://www.southtees.nhs.uk/resources/thumb-arom/"
+  },
+  {
+    "type": "strength",
+    "region": "手部",
+    "id": "band-finger-spread",
+    "muscles": ["m53", "m5"],
+    "name": "弹力圈分指",
+    "view": "手背",
+    "equipment": "宽软弹力圈",
+    "poses": ["四指套入弹力圈", "向两侧撑开"],
+    "steps": [
+      "{同}前臂放在桌上，掌心向下。四指并拢，套上宽软的轻阻力弹力圈，拇指留在圈外。",
+      "手腕保持平直，四指向两侧缓慢撑开。",
+      "在舒适位置稍停，控制弹力圈回缩，手指慢慢并拢。"
+    ],
+    "tip": "弹力圈不能勒紧手指，感觉发麻时立即取下。",
+    "source": "英国 NHS",
+    "url": "https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises"
+  },
+  {
+    "type": "strength",
+    "region": "手部",
+    "id": "thumb-putty",
+    "muscles": ["m173", "m328"],
+    "name": "虎口夹软泥",
+    "view": "手背",
+    "equipment": "手部训练软泥",
+    "poses": ["虎口放入软泥", "拇指向食指靠拢"],
+    "steps": [
+      "{同}手平放在桌上，拇指和食指侧面之间放一小团软泥。",
+      "食指保持稳定，拇指缓慢向食指侧面靠拢，轻轻夹扁软泥。",
+      "稍停后放松拇指，缓慢张开虎口。"
+    ],
+    "tip": "用拇指侧面轻夹，不用指尖掐。",
+    "source": "英国 NHS",
+    "url": "https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises"
+  }
+]
