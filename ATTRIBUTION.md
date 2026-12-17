@@ -10,6 +10,10 @@
 
 Original viewer code and developer documentation are MIT licensed. The anatomy meshes, annotations and screenshots are licensed under CC BY-SA 4.0. The bundled HTML includes components under both licenses.
 
+## 动作图示
+
+[拉伸图示](src/illustrations/stretches.svg)与[中文动作说明](src/stretches.json)由本项目绘制和编写，按 CC BY-SA 4.0 共享。动作参考包括 [UW Medicine 的肩颈活动示例](https://rightasrain.uwmedicine.org/life/work/posture-neck-shoulder-pain-tips)、[Alberta Health 的上背部练习](https://myhealth.alberta.ca/Health/aftercareinformation/pages/conditions.aspx?hwid=zp4447)和[美国骨科医师学会的肩部练习](https://www.orthoinfo.org/bodypart/shoulder/rotator-cuff-and-shoulder-conditioning-program/)。外部资料和插图由各自的权利人授权。
+
 ## 模型来源
 
 1. [Anatomy Digital v1.0](https://github.com/MJunJunJun/anatomy-digital-models/releases/tag/v1.0) 由 [Arjun Technology](https://anatomy.arjuntech.id) 改编并按 CC BY-SA 4.0 发布。保留了该版本随附的[上游署名](docs/licenses/ATTRIBUTION.md)和[改动记录](docs/licenses/CHANGES.md)。

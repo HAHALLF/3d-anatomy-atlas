@@ -75,6 +75,81 @@ async function main() {
     }
     await page.goto(url + '#compare')
     await page.locator('#labels .tag.on').waitFor()
+    const openStretch = page.locator('#stretch-open')
+    const stretchPanel = page.locator('#stretch-panel[open]')
+    const largeFigure = page.locator('#stretch-large[open]')
+    const checkStretch = async (name) => {
+      await stretchPanel.waitFor()
+      assert.equal(await text('stretch-name'), name)
+      assert.equal(await text('title'), name)
+      assert.ok(await stretchPanel.evaluate((el) => el.scrollWidth <= el.clientWidth))
+      assert.doesNotMatch(await text('stretch-steps'), /[{}]/)
+      assert.match(await page.locator('#stretch-source').getAttribute('href'), /^https:\/\//)
+      const poses = page.locator('#stretch-figure svg.pose')
+      assert.equal(await poses.count(), 2)
+      // Both poses must resolve to SVG symbols in the offline file.
+      assert.ok(
+        await poses.evaluateAll((figures) =>
+          figures.every((figure) => {
+            const href = figure.querySelector('use')?.getAttribute('href')
+            return href?.startsWith('#') && document.getElementById(href.slice(1))
+          }),
+        ),
+        'Missing pose for ' + name,
+      )
+    }
+    await page.locator('#title').filter({ hasText: '大菱形肌' }).waitFor()
+    await openStretch.click()
+    await checkStretch('大菱形肌')
+    assert.ok(await page.locator('#stretch-both').isVisible())
+    assert.ok(await page.locator('#stretch-sides').isHidden())
+    await page.locator('#stretch-close').click()
+    await stretchPanel.waitFor({ state: 'hidden' })
+
+    await page.goto(url + '#stretch')
+    await checkStretch('肩胛提肌')
+    assert.match(await text('cat'), /右侧/)
+    assert.match(await text('stretch-steps'), /左侧胸前/)
+    const firstPose = page.locator('#stretch-figure svg.pose use').first()
+    assert.equal(await firstPose.getAttribute('transform'), null)
+    await page.locator('#stretch-left').click()
+    assert.equal(await page.locator('#stretch-left').getAttribute('aria-pressed'), 'true')
+    assert.match(await text('cat'), /左侧/)
+    assert.match(await text('stretch-steps'), /右侧胸前/)
+    assert.match(await firstPose.getAttribute('transform'), /scale\(-1 1\)/)
+    await page.locator('#stretch-zoom').click()
+    await largeFigure.waitFor()
+    await page.keyboard.press('Escape')
+    await largeFigure.waitFor({ state: 'hidden' })
+    assert.ok(await stretchPanel.isVisible())
+    await page.keyboard.press('Escape')
+    await stretchPanel.waitFor({ state: 'hidden' })
+    await openStretch.click()
+    await checkStretch('肩胛提肌')
+
+    await page.setViewportSize({ width: 1280, height: 820 })
+    await checkStretch('肩胛提肌')
+    for (const name of ['斜方肌上束', '大菱形肌', '三角肌肩胛冈部', '肩胛提肌']) {
+      await page.locator('#stretch-next').click()
+      await checkStretch(name)
+    }
+    await page.locator('#stretch-close').click()
+    for (const muscle of ['小菱形肌', '斜方肌中束']) {
+      await page.locator('#query').fill(muscle)
+      await page.locator('.pick').first().click()
+      await openStretch.click()
+      await checkStretch(muscle)
+      assert.equal(await text('stretch-move'), '双手前伸')
+      await page.locator('#stretch-close').click()
+    }
+    await openStretch.click()
+    await page.goto(url + '#foot')
+    await stretchPanel.waitFor({ state: 'hidden' })
+    await openStretch.waitFor({ state: 'hidden' })
+    assert.equal(await text('title'), '距腓前韧带')
+    await page.goto(url + '#compare')
+    await page.locator('#title').filter({ hasText: '大菱形肌' }).waitFor()
+    await page.locator('#labels .tag.on').waitFor()
     assert.match(await text('title'), /菱形肌|肩胛提肌/)
     await page.locator('#about').click()
     await page.locator('#help[open]').waitFor()

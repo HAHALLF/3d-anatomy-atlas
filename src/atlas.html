@@ -802,6 +802,7 @@
           padding-inline: 2px;
         }
       }
+      /* stretch styles */
     </style>
   </head>
   <body>
@@ -838,6 +839,15 @@
           <div id="eng"></div>
           <div id="facts"></div>
           <div id="ops"></div>
+          <button hidden id="stretch-open" aria-haspopup="dialog" aria-controls="stretch-panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10" cy="5" r="2.3" />
+              <path d="M3 12l8-2q5-1 7-7M11 10l2 5-4 6m4-6 7 5" />
+            </svg>
+            拉伸与放松
+            <span id="stretch-hint"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+          </button>
         </section>
         <div id="directory">
           <div class="listtop">
@@ -859,11 +869,88 @@
           </label>
           <div id="list"></div>
         </div>
+        <dialog id="stretch-panel" aria-labelledby="stretch-heading">
+          <div class="stretch-head">
+            <h3 id="stretch-heading">拉伸与放松</h3>
+            <button id="stretch-close" aria-label="关闭拉伸图示" title="返回结构详情">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" /></svg>
+            </button>
+          </div>
+          <div id="stretch-body">
+            <div class="stretch-target">
+              <div>
+                <div id="stretch-name"></div>
+                <h2 id="stretch-move" aria-live="polite"></h2>
+              </div>
+              <div class="pair" id="stretch-sides" role="group" aria-label="拉伸侧别">
+                <button id="stretch-left">左侧</button>
+                <button id="stretch-right">右侧</button>
+              </div>
+              <span id="stretch-both" hidden>双侧同步</span>
+            </div>
+            <button id="stretch-zoom" aria-label="放大查看动作图示" aria-haspopup="dialog">
+              <span id="stretch-figure" class="pose-row"></span>
+              <span class="stretch-key">
+                <span id="stretch-view"></span>
+                <span class="zone">牵拉区域</span>
+                <span class="enlarge">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10" cy="10" r="6.5" />
+                    <path d="M15 15l6 6M10 7v6M7 10h6" />
+                  </svg>
+                  放大
+                </span>
+              </span>
+            </button>
+            <ol id="stretch-steps"></ol>
+            <div class="stretch-time">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="13" r="8" />
+                <path d="M12 9v4l3 2M10 2h4" />
+              </svg>
+              <span id="stretch-duration"></span>
+              · 保持呼吸，以舒适为限
+            </div>
+            <p class="stretch-caution">
+              <strong id="stretch-tip"></strong>
+              若疼痛、头晕或手臂麻木，立即停止。伤后持续疼痛或发力异常，请先就医评估。
+            </p>
+            <div class="stretch-ref">
+              动作参考　
+              <a id="stretch-source" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+          </div>
+          <div class="stretch-nav">
+            <button id="stretch-prev">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+              上一个
+            </button>
+            <span id="stretch-count"></span>
+            <button id="stretch-next">
+              下一个
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+            </button>
+          </div>
+        </dialog>
       </aside>
     </main>
+    <!-- stretch illustrations -->
+    <dialog id="stretch-large" aria-labelledby="stretch-large-title">
+      <div class="stretch-head">
+        <h3 id="stretch-large-title"></h3>
+        <button id="stretch-shrink" aria-label="关闭放大图">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" /></svg>
+        </button>
+      </div>
+      <div id="stretch-expanded" class="pose-row"></div>
+      <p id="stretch-large-tip"></p>
+    </dialog>
     <dialog id="help">
       <button onclick="this.parentElement.close()">关闭 ✕</button>
       <h3>探索人体</h3>
+      <p>
+        在「肩背」点选肩胛提肌、斜方肌上束或中束、大小菱形肌、三角肌肩胛冈部，可打开「拉伸与放松」。图示按人体自身区分左右。动作仅供学习，不能依据疼痛部位判断该拉伸哪块肌肉。
+      </p>
       <p>
         左键拖动旋转，滚轮缩放，右键拖动平移。触屏用一指旋转、双指缩放或移动。双击结构可放大，按 Esc
         退出单独查看。左右按人体自身方向标记。

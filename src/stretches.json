@@ -1,0 +1,67 @@
+[
+  {
+    "id": "levator",
+    "muscles": ["m139"],
+    "name": "转头看向胸前",
+    "view": "背面",
+    "duration": "30 秒",
+    "poses": ["坐直，目视前方", "转向{对}侧，轻低头"],
+    "steps": [
+      "坐稳，放松双肩，保持{同}肩自然下沉。",
+      "头轻轻转向{对}侧，再轻收下巴，看向{对}侧胸前。",
+      "{同}侧颈后到肩胛骨上角有轻微牵拉感时停住，随后慢慢回正。"
+    ],
+    "tip": "不用手压头，身体保持朝前。",
+    "source": "UW Medicine",
+    "url": "https://rightasrain.uwmedicine.org/life/work/posture-neck-shoulder-pain-tips"
+  },
+  {
+    "id": "tilt",
+    "muscles": ["m20"],
+    "name": "坐姿颈侧屈",
+    "view": "背面",
+    "duration": "30 秒",
+    "poses": ["双肩放松", "{对}耳靠近{对}肩"],
+    "steps": [
+      "坐直，目视前方，双手自然放在腿上。",
+      "保持脸朝前，让{对}耳慢慢靠近{对}肩，{同}肩放松。",
+      "{同}侧颈部到肩顶有轻微牵拉感时停住，随后慢慢回正。"
+    ],
+    "tip": "不要耸肩，也不用手压头。",
+    "source": "UW Medicine",
+    "url": "https://rightasrain.uwmedicine.org/life/work/posture-neck-shoulder-pain-tips"
+  },
+  {
+    "id": "reach",
+    "muscles": ["m215", "m216", "m330"],
+    "name": "双手前伸",
+    "view": "侧面",
+    "bilateral": true,
+    "duration": "15–30 秒",
+    "poses": ["双手相扣", "前伸，微拱上背"],
+    "steps": [
+      "坐稳或站直，双手在胸前相扣，抬至肩高。",
+      "轻收下巴，双手向前伸，让上背微微拱起，两侧肩胛骨分开。",
+      "肩胛骨之间有轻微牵拉感时停住，随后放松手臂，慢慢坐直或站直。"
+    ],
+    "tip": "双侧一起做，肩膀放松，避免用力弓腰。",
+    "source": "Alberta Health",
+    "url": "https://myhealth.alberta.ca/Health/aftercareinformation/pages/conditions.aspx?hwid=zp4447"
+  },
+  {
+    "id": "cross",
+    "muscles": ["m241"],
+    "name": "横臂拉伸",
+    "view": "正面",
+    "duration": "30 秒",
+    "poses": ["放松双肩", "{同}臂横过胸前"],
+    "steps": [
+      "坐直或站稳，放松双肩，{同}臂抬到舒适高度。",
+      "把{同}臂横过胸前，用{对}手托住{同}侧上臂，轻轻带向{对}侧。",
+      "{同}肩后侧有轻微牵拉感时停住，随后放松双臂。"
+    ],
+    "tip": "手放在上臂，避开肘关节，不要压肘。",
+    "source": "美国骨科医师学会",
+    "url": "https://www.orthoinfo.org/bodypart/shoulder/rotator-cuff-and-shoulder-conditioning-program/"
+  }
+]

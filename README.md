@@ -15,6 +15,7 @@
 | 想看什么 | 打开后试一试 |
 | --- | --- |
 | [肩胛骨内缘](https://hahallf.github.io/3d-anatomy-atlas/#compare) | 对照肩胛提肌和大小菱形肌，再切回「浅层」看斜方肌的覆盖范围。 |
+| [肩颈拉伸图示（试用）](https://hahallf.github.io/3d-anatomy-atlas/#stretch) | 从右侧肩胛提肌开始，切换左右侧并放大对照起始和结束姿势。点「下一个」查看其他动作。 |
 | [膝关节](https://hahallf.github.io/3d-anatomy-atlas/#knee) | 从髌外侧支持带切到「关节内」，俯看半月板与交叉韧带。 |
 | [足踝](https://hahallf.github.io/3d-anatomy-atlas/#foot) | 在外踝与内踝间切换，或打开「足底深层」查看足底短韧带。 |
 | [手腕](https://hahallf.github.io/3d-anatomy-atlas/#hand) | 切换腕背和腕掌侧，点「掌深层」移开掌浅横韧带。 |
@@ -28,7 +29,15 @@
 - **旋转和缩放**　鼠标拖动旋转，滚轮缩放，右键拖动平移。手机用一指旋转、双指缩放或平移。
 - **查找结构**　试试 `大菱形肌`、`左 ATFL` 或 `Rhomboid major`。左右按人体自身方向标记。青绿色表示选中。
 - **看清深层结构**　点击目录中的眼睛切换可见性，或点「单独查看」。按 Esc 退出单独查看。筋膜、腱膜和关节囊默认隐藏。
+- **查看动作**　点选肩胛提肌、斜方肌上束或中束、大小菱形肌、三角肌肩胛冈部时，详情中会出现「拉伸与放松」。示意图可离线查看，打开参考资料需要网络。动作仅供学习，疼痛部位不能直接决定适合的拉伸动作。
 - **离线使用**　在 [index.html](index.html) 文件页点击 **Download raw file**，用支持 WebGL 2 的现代浏览器打开下载的文件。无需安装 Node.js 或启动服务器。
+
+<details>
+<summary>预览肩颈拉伸面板</summary>
+
+[![肩胛提肌动作示意和 3D 模型](docs/images/stretch.png)](https://hahallf.github.io/3d-anatomy-atlas/#stretch)
+
+</details>
 
 图谱包含 **739 项结构**。左右成对的结构只计一项，部分小肌群和韧带以组合形式呈现。层次、颜色和对称性经过简化，仅供解剖学习，不能用于诊断。
 
@@ -50,6 +59,7 @@ npm run check
 | --- | --- |
 | [src/atlas.html](src/atlas.html) | 页面模板、响应式样式和使用说明 |
 | [src/app.js](src/app.js) | Three.js 渲染、图层、镜头、搜索和交互 |
+| [src/stretches.json](src/stretches.json) · [动作插图](src/illustrations/stretches.svg) | 动作与结构的对应关系、左右方向、步骤和参考来源 |
 | [src/descriptions.json](src/descriptions.json) | 每项结构的中文名、区域、层级、位置和作用 |
 | [src/geometry.json](src/geometry.json) | 网格元数据和压缩后的几何数据 |
 | [src/pack.cjs](src/pack.cjs) · [src/build.cjs](src/build.cjs) | 原始模型转换和离线网页构建 |

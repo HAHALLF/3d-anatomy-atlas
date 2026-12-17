@@ -101,7 +101,7 @@ void main(){
  gl_FragColor=vec4(c,1.);
 }`
 async function boot() {
-  const { meta, text, bytes } = JSON.parse($('contents').textContent)
+  const { meta, text, bytes, stretches } = JSON.parse($('contents').textContent)
   const raw = atob(bytes),
     binary = new Uint8Array(raw.length)
   for (let i = 0; i < raw.length; i++) binary[i] = raw.charCodeAt(i)
@@ -489,6 +489,11 @@ async function boot() {
   function draw() {
     frame = 0
     updateCam()
+    // A bilateral movement highlights the matching side as well as the selection.
+    if (active.s && bilateralTargets.has(active.k)) {
+      const other = find(active.k, -active.s)
+      if (other) other.u.state.value = stretchPanel.bilateral() ? 2 : other === hover ? 1 : 0
+    }
     renderer.render(scene, cam)
   }
   function invalidate() {
@@ -1170,6 +1175,20 @@ async function boot() {
       s == 1 ? '右侧' : '左侧',
     ),
   )
+  const bilateralTargets = new Set(
+    stretches.filter((move) => move.bilateral).flatMap((move) => move.muscles),
+  )
+  const stretchPanel = setupStretches(stretches, {
+    refresh: invalidate,
+    changeSide: (s) => sBtns[s === 1 ? 1 : 0].click(),
+    selectMuscle: (id) => {
+      const muscle = find(id)
+      region = '肩背'
+      applyLayer(trio.includes(id) ? COMPARE : muscle.l, true)
+      select(muscle)
+      return muscle
+    },
+  })
   $('unhide').onclick = () => {
     hidden.clear()
     shown.clear()
@@ -1264,6 +1283,7 @@ async function boot() {
         near,
         isKnee(p) ? '膝盖膝部膝关节knee' : '',
         kneeAliases[p.k] || ligamentAliases[p.k] || '',
+        { m20: '上斜方肌', m330: '中斜方肌', m241: '三角肌后束 后三角肌' }[p.k] || '',
       ].join('|'),
     )
   }
@@ -1384,6 +1404,7 @@ async function boot() {
     layerBtns.forEach((b, i) => mark(b, !compare && !kneeMode && i === level))
     sBtns.forEach((b, i) => mark(b, i === (side === 1 ? 1 : 0)))
     directory(top)
+    stretchPanel.update(a)
     invalidate()
   }
 
@@ -1490,6 +1511,7 @@ async function boot() {
   }
   document.addEventListener('keydown', (e) => {
     if ($('help').open || e.target.tagName == 'INPUT') return
+    if (stretchPanel.handleKey(e)) return
     if (e.key === 'Escape' && solo) soloMode()
     if (e.key === '+' || e.key === '=') adjust(1.22)
     if (e.key === '-') adjust(0.82)
@@ -1498,6 +1520,12 @@ async function boot() {
   new ResizeObserver(resize).observe(field)
   sync(true)
   function fromHash() {
+    if (location.hash === '#stretch') {
+      side = 1
+      stretchPanel.launch()
+      return
+    }
+    stretchPanel.close()
     if (location.hash === '#foot' || location.hash === '#ankle') {
       region = '足部'
       applyLayer(LIG, true)

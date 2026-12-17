@@ -12,6 +12,8 @@ Start with the [shoulder](https://hahallf.github.io/3d-anatomy-atlas/#compare), 
 
 Click a structure to highlight it in teal. Use the eye icon to toggle visibility, **单独查看** to isolate the selection and Esc to return. **左侧** and **右侧** refer to the model's left and right.
 
+The [neck and shoulder stretch preview](https://hahallf.github.io/3d-anatomy-atlas/#stretch) pairs four illustrated movements with six muscle entries. Select **拉伸与放松** on a supported muscle, switch sides or enlarge the illustrations. These examples are for general education. Ask a clinician about suitability after an injury.
+
 For offline use, select **Download raw file** on the [index.html file page](../index.html) and open it in a modern WebGL 2 browser. The viewer includes all rendering code, labels and geometry. It requires no server.
 
 The atlas simplifies layers, colors and bilateral symmetry. Some small structures are grouped. It is intended for anatomy education and cannot diagnose an injury.
