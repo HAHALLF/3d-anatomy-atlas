@@ -1,6 +1,6 @@
 # 参与贡献
 
-欢迎纠正解剖标注、报告显示问题、改进交互或补充文档。没有开发环境也可以通过 [Issues](https://github.com/HAHALLF/shoulder-atlas/issues/new/choose) 报告问题。
+欢迎纠正解剖标注、报告显示问题、改进交互或补充文档。没有开发环境也可以通过 [Issues](https://github.com/HAHALLF/3d-anatomy-atlas/issues/new/choose) 报告问题。
 
 ## 解剖标注纠错
 

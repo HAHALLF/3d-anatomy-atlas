@@ -1,14 +1,14 @@
 {
-  "name": "shoulder-atlas",
+  "name": "3d-anatomy-atlas",
   "version": "0.1.0",
   "private": true,
   "description": "Interactive Chinese 3D anatomy atlas with a standalone offline viewer",
   "license": "SEE LICENSE IN ATTRIBUTION.md",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HAHALLF/shoulder-atlas.git"
+    "url": "git+https://github.com/HAHALLF/3d-anatomy-atlas.git"
   },
-  "homepage": "https://hahallf.github.io/shoulder-atlas/",
+  "homepage": "https://hahallf.github.io/3d-anatomy-atlas/",
   "engines": {
     "node": ">=22"
   },
