@@ -12,9 +12,9 @@ Start with the [shoulder](https://hahallf.github.io/3d-anatomy-atlas/#compare), 
 
 Click a structure to highlight it in teal. Use the eye icon to toggle visibility, **单独查看** to isolate the selection and Esc to return. **左侧** and **右侧** refer to the model's left and right.
 
-The [neck and shoulder stretch preview](https://hahallf.github.io/3d-anatomy-atlas/#stretch) pairs four illustrated movements with six muscle entries. Select **拉伸与放松** on a supported muscle, switch sides or enlarge the illustrations. These examples are for general education. Ask a clinician about suitability after an injury.
+Open **肩背动作** for [six mobility and stretching exercises](https://hahallf.github.io/3d-anatomy-atlas/#stretch) and [seven strength exercises](https://hahallf.github.io/3d-anatomy-atlas/#strength). These illustrations link to 15 shoulder and back muscle entries. Try the [face pull](https://hahallf.github.io/3d-anatomy-atlas/#strength/face-pull) and select a muscle to reveal its layer. Teal marks the focus muscles and blue marks supporting muscles. On phones, use **看模型** to rotate the model and **看图示** to return. These examples are for general education. Ask a clinician about suitability after an injury.
 
-For offline use, select **Download raw file** on the [index.html file page](../index.html) and open it in a modern WebGL 2 browser. The viewer includes all rendering code, labels and geometry. It requires no server.
+For offline use, select **Download raw file** on the [index.html file page](../index.html) and open it in a modern WebGL 2 browser. The viewer includes all rendering code, labels, illustrations and geometry. It requires no server.
 
 The atlas simplifies layers, colors and bilateral symmetry. Some small structures are grouped. It is intended for anatomy education and cannot diagnose an injury.
 
@@ -28,4 +28,4 @@ Use Node.js 24 and npm. From a fresh clone, run `npm ci`, then `npm run build`. 
 
 ## Credits
 
-Viewer code is [MIT licensed](../LICENSE). Anatomy data, annotations and screenshots are [CC BY-SA 4.0](licenses/CC-BY-SA-4.0.txt). See [attribution and changes](../ATTRIBUTION.md) for Anatomy Digital, Z-Anatomy, BodyParts3D and Three.js.
+Viewer code is [MIT licensed](../LICENSE). Anatomy data, annotations, exercise illustrations, exercise descriptions and screenshots are [CC BY-SA 4.0](licenses/CC-BY-SA-4.0.txt). See [attribution and changes](../ATTRIBUTION.md) for Anatomy Digital, Z-Anatomy, BodyParts3D, Three.js, Workout Guide and Everkinetic.

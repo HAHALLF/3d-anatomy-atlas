@@ -1,0 +1,132 @@
+[
+  {
+    "id": "band-pull-apart",
+    "muscles": ["m330", "m241"],
+    "secondary": ["m113"],
+    "name": "弹力带水平拉开",
+    "view": "正面",
+    "equipment": "弹力带",
+    "bilateral": true,
+    "frames": [3, 2, 1],
+    "poses": ["双臂前举", "向两侧拉", "打开停顿"],
+    "steps": [
+      "站稳，双手握住轻阻力弹力带，双臂向前抬到肩高。",
+      "肘部保持微屈，双手水平拉开，让肩胛骨自然靠拢。",
+      "拉到舒适位置稍停，再慢慢合拢双臂，控制弹力带回缩。"
+    ],
+    "tip": "检查带子有无破损，别耸肩或挺腰。",
+    "source": "英国 NHS",
+    "url": "https://northcheshireandmersey.nhs.uk/media/3aaixkhv/shoulder-strengthening-exercises-patient-advice-sheet.pdf#page=13"
+  },
+  {
+    "id": "banded-row",
+    "muscles": ["m330", "m48"],
+    "secondary": ["m215", "m216"],
+    "name": "站姿弹力带划船",
+    "view": "斜前方",
+    "equipment": "弹力带",
+    "bilateral": true,
+    "frames": [3, 2, 1],
+    "poses": ["双手前伸", "贴身拉肘", "肩胛靠拢"],
+    "steps": [
+      "将弹力带牢固固定在身前，站稳，双手前伸握带，保持轻微张力。",
+      "双肘贴近身体向后拉，双手移向肋骨两侧。",
+      "肩胛骨轻轻靠拢，短暂停顿，再慢慢伸臂还原。"
+    ],
+    "tip": "保持躯干稳定，避免后仰借力。",
+    "source": "英国 NHS",
+    "url": "https://northcheshireandmersey.nhs.uk/media/3aaixkhv/shoulder-strengthening-exercises-patient-advice-sheet.pdf#page=12"
+  },
+  {
+    "id": "rotation",
+    "muscles": ["m113", "m320"],
+    "secondary": ["m241"],
+    "name": "弹力带肩外旋",
+    "view": "前上方",
+    "equipment": "弹力带",
+    "poses": ["屈肘，手在腹前", "{同}肘贴身，向外转"],
+    "steps": [
+      "将轻阻力弹力带固定在{对}侧与肘等高处。{同}手握带，肘弯约 90°。",
+      "保持{同}肘贴近身体，让{同}手从腹前向{同}侧转开。",
+      "转到舒适位置，保持肩膀放松，慢慢把手带回腹前。"
+    ],
+    "tip": "上臂贴身，避免转腰或把肘向后拉。",
+    "source": "美国骨科医师学会",
+    "url": "https://www.orthoinfo.org/bodypart/shoulder/rotator-cuff-and-shoulder-conditioning-program/"
+  },
+  {
+    "id": "face-pull",
+    "muscles": ["m241", "m215", "m216"],
+    "secondary": ["m330", "m113"],
+    "name": "绳索面拉",
+    "view": "背面",
+    "equipment": "绳索器械",
+    "bilateral": true,
+    "frames": [3, 2, 1],
+    "poses": ["伸臂握绳", "双肘后移", "拉向面部"],
+    "steps": [
+      "把滑轮调到眼睛附近的高度，握住绳索两端，退一步站稳，膝盖微屈。",
+      "双肘向后移动，两手分开，绳索缓慢拉向面部两侧。",
+      "肩胛骨自然靠拢，再慢慢伸臂，保持绳索有张力。"
+    ],
+    "tip": "选择能控制的轻重量，别耸肩或探头。",
+    "source": "美国国家运动医学学会",
+    "url": "https://www.nasm.org/resource-center/exercise-library/face-pull"
+  },
+  {
+    "id": "one-arm-dumbbell-row",
+    "muscles": ["m134"],
+    "secondary": ["m215", "m216", "m330"],
+    "name": "单臂哑铃划船",
+    "view": "斜前方",
+    "equipment": "哑铃和训练凳",
+    "frames": [3, 2, 1],
+    "poses": ["支撑俯身", "{同}肘后拉", "拉至肋旁"],
+    "steps": [
+      "用{对}手和{对}膝支撑在稳固的训练凳上，{同}脚踩稳，{同}手握轻哑铃自然下垂。",
+      "保持背部平直，{同}肘贴近身体向后上方拉，哑铃靠近肋骨。",
+      "短暂停顿，再慢慢伸直手臂，将哑铃放回起始位置。"
+    ],
+    "tip": "保持两肩和骨盆平稳，别转身甩起哑铃。",
+    "source": "克利夫兰医学中心",
+    "url": "https://health.clevelandclinic.org/dumbbell-rows"
+  },
+  {
+    "id": "prone-t-raise",
+    "muscles": ["m330", "m241"],
+    "secondary": ["m48", "m113"],
+    "name": "俯卧 T 字抬臂",
+    "view": "斜前方",
+    "equipment": "训练凳",
+    "bilateral": true,
+    "frames": [3, 2, 1],
+    "poses": ["双臂下垂", "向两侧抬", "展开成 T"],
+    "steps": [
+      "俯卧在稳固的训练凳上，双脚踩稳，双臂自然下垂，先从徒手开始。",
+      "颈部与背部保持一条直线，双臂向两侧抬起，肘部微屈。",
+      "在舒适范围内展开成 T 字，短暂停顿，控制双臂慢慢落下。"
+    ],
+    "tip": "胸口贴凳，别抬头或挺腰借力。",
+    "source": "美国运动委员会",
+    "url": "https://www.acefitness.org/resources/everyone/exercise-library/249/prone-scapular-shoulder-stabilization-series-i-y-t-w-o-formation/"
+  },
+  {
+    "id": "lateral-raise",
+    "muscles": ["m9"],
+    "secondary": ["m298"],
+    "name": "哑铃侧平举",
+    "view": "斜前方",
+    "equipment": "哑铃",
+    "bilateral": true,
+    "frames": [3, 1],
+    "poses": ["双臂垂于体侧", "向两侧抬臂"],
+    "steps": [
+      "双脚站稳，双手在体侧各握一只轻哑铃，肘部微屈。",
+      "双臂缓慢向两侧抬起，保持手腕自然，最高到肩部高度。",
+      "稍停，再沿原路慢慢放下，保持身体稳定。"
+    ],
+    "tip": "别耸肩或摆动身体，抬到舒适高度即可。",
+    "source": "美国运动委员会",
+    "url": "https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/"
+  }
+]

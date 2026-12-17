@@ -1,6 +1,7 @@
 * text=auto eol=lf
 *.png binary
 *.jpg binary
+/src/illustrations/workout-guide/** linguist-vendored=true -diff
 /index.html linguist-generated=true -diff
 /src/geometry.json linguist-generated=true -diff
 /package-lock.json linguist-generated=true

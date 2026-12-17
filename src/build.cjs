@@ -5,7 +5,7 @@ const esbuild = require('esbuild')
 const { Script } = require('node:vm')
 const { meta, bytes } = require('./geometry.json')
 const text = require('./descriptions.json')
-const stretches = require('./stretches.json')
+const exercises = { stretch: require('./stretches.json'), strength: require('./strength.json') }
 
 const root = path.resolve(__dirname, '..')
 const read = (name) => fs.readFileSync(path.resolve(root, name), 'utf8')
@@ -30,27 +30,76 @@ for (const [key] of meta) {
   if (text[key]?.length !== 5) throw Error('Missing description for ' + key)
 }
 
-const illustrations = read('src/illustrations/stretches.svg')
-const targets = new Set()
-for (const exercise of stretches) {
-  if (
-    !exercise.muscles?.length ||
-    exercise.poses?.length !== 2 ||
-    exercise.steps?.length !== 3 ||
-    !exercise.source ||
-    new URL(exercise.url).protocol !== 'https:'
-  ) {
-    throw Error('Incomplete stretch or missing source: ' + exercise.id)
-  }
-  for (const id of exercise.muscles) {
-    if (!text[id] || text[id][2] > 2 || targets.has(id)) throw Error('Invalid stretch target ' + id)
-    targets.add(id)
-  }
-  for (const pose of ['start', 'end']) {
-    const id = 'pose-' + exercise.id + '-' + pose
-    if (!illustrations.includes('id="' + id + '"')) throw Error('Missing illustration ' + id)
+// Only accept the single monochrome path used by the vendored Workout Guide illustrations.
+function workoutFrame(slug, frame) {
+  const file = 'src/illustrations/workout-guide/' + slug + '/frame-' + frame + '.svg'
+  const path = read(file)
+    .trim()
+    .match(
+      /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="512" height="512" viewBox="0 0 512 512"><path fill="#fff" fill-rule="evenodd" d="([A-Za-z, .0-9-]+)"\s*\/><\/svg>$/,
+    )
+  if (!path) throw Error('Unexpected SVG format in ' + file)
+  return (
+    '<path id="pose-' +
+    slug +
+    '-' +
+    frame +
+    '" fill="currentColor" fill-rule="evenodd" d="' +
+    path[1] +
+    '"/>'
+  )
+}
+const drawings = read('src/illustrations/stretches.svg') + read('src/illustrations/rotation.svg')
+const frames = []
+const identifiers = new Set()
+for (const [type, moves] of Object.entries(exercises)) {
+  if (!moves.length) throw Error('Empty exercise list: ' + type)
+  for (const move of moves) {
+    const { id, muscles, secondary = [], steps, poses } = move
+    if (
+      !/^[a-z][a-z-]*$/.test(id) ||
+      identifiers.has(id) ||
+      !move.name ||
+      !move.view ||
+      !muscles?.length ||
+      !move.source ||
+      new URL(move.url).protocol !== 'https:' ||
+      !(type === 'strength' ? move.equipment : move.duration) ||
+      ![2, 3].includes(poses?.length) ||
+      steps?.length !== 3 ||
+      [...steps, ...poses, move.tip].some((s) => !s?.trim())
+    )
+      throw Error('Invalid or incomplete exercise: ' + id)
+    identifiers.add(id)
+    const targets = [...muscles, ...secondary]
+    if (
+      new Set(targets).size !== targets.length ||
+      targets.some((k) => text[k]?.[1] !== '肩背' || text[k][2] > 2)
+    ) {
+      throw Error('Invalid exercise target in ' + id)
+    }
+    if (move.frames) {
+      if (
+        move.frames.length !== poses.length ||
+        new Set(move.frames).size !== poses.length ||
+        move.frames.some((n) => ![1, 2, 3].includes(n))
+      )
+        throw Error('Invalid frame sequence in ' + id)
+      for (const n of move.frames) frames.push(workoutFrame(id, n))
+    } else {
+      if (poses.length !== 2) throw Error('Expected two original poses in ' + id)
+      for (const pose of ['start', 'end']) {
+        const key = 'pose-' + id + '-' + pose
+        if (!drawings.includes('id="' + key + '"')) throw Error('Missing illustration ' + key)
+      }
+    }
   }
 }
+const illustrations =
+  drawings +
+  '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>' +
+  frames.join('\n') +
+  '</defs></svg>\n'
 const app = read('src/stretches.js') + '\n' + read('src/app.js')
 new Script(app, { filename: 'app.js' })
 function license(file) {
@@ -61,7 +110,7 @@ const slots = {
   __CODE_LICENSE__: license('LICENSE'),
   __LICENSE__: license(path.resolve(require.resolve('three'), '../../LICENSE')),
   __THREE__: outputFiles[0].text,
-  __DATA__: JSON.stringify({ meta, text, bytes, stretches }).replaceAll('<', '\\u003c'),
+  __DATA__: JSON.stringify({ meta, text, bytes, exercises }).replaceAll('<', '\\u003c'),
   '/* stretch styles */': read('src/stretches.css'),
   '<!-- stretch illustrations -->': illustrations,
   __JS__: app,

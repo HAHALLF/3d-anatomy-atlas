@@ -4,6 +4,7 @@
 | --- | --- |
 | 本项目原创的程序、页面模板、构建脚本、测试和开发文档 | [MIT](LICENSE) |
 | [模型数据](src/geometry.json)、[解剖标注](src/descriptions.json)和 [3D 视图截图](docs/images) | [CC BY-SA 4.0](docs/licenses/CC-BY-SA-4.0.txt) |
+| [动作图示和中文动作说明](#动作图示) | [CC BY-SA 4.0](docs/licenses/CC-BY-SA-4.0.txt) |
 | 打包进网页的 Three.js | [MIT，Three.js authors](https://github.com/mrdoob/three.js/blob/r180/LICENSE) |
 
 `index.html` 同时包含以上内容。页面的「使用说明」保留了许可证与来源。分发离线版时请保留这些通知。分享改编后的模型时请标明作者、来源、许可和改动，并按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享改编模型。
@@ -12,7 +13,24 @@ Original viewer code and developer documentation are MIT licensed. The anatomy m
 
 ## 动作图示
 
-[拉伸图示](src/illustrations/stretches.svg)与[中文动作说明](src/stretches.json)由本项目绘制和编写，按 CC BY-SA 4.0 共享。动作参考包括 [UW Medicine 的肩颈活动示例](https://rightasrain.uwmedicine.org/life/work/posture-neck-shoulder-pain-tips)、[Alberta Health 的上背部练习](https://myhealth.alberta.ca/Health/aftercareinformation/pages/conditions.aspx?hwid=zp4447)和[美国骨科医师学会的肩部练习](https://www.orthoinfo.org/bodypart/shoulder/rotator-cuff-and-shoulder-conditioning-program/)。外部资料和插图由各自的权利人授权。
+本项目绘制了[肩颈及上背拉伸图](src/illustrations/stretches.svg)和[弹力带肩外旋图](src/illustrations/rotation.svg)，编写了[拉伸](src/stretches.json)及[力量训练](src/strength.json)的中文说明。原创内容和下列改编图均按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。
+
+[其余八个动作的 SVG](src/illustrations/workout-guide) 来自 [Workout Guide](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets)，© 2026 [Bryl Lim](https://bryllim.com)，采用 [CC BY-SA 4.0](https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/LICENSE-ASSETS)。其中，侧平举第一帧由 Bryl Lim 将 [Everkinetic 原图](https://github.com/everkinetic/data/blob/main/dist/svg/0018-tension.svg)（CC BY-SA 4.0）栅格化、转为单色并重新描摹成矢量图。详见[上游逐帧署名](https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/manifest.json)。
+
+本项目保留原始 SVG 路径，每个动作选用两帧或三帧。网页内嵌图示，按动作步骤调整顺序、配色和中文标注，需要换侧时水平翻转。再发布改编图时请保留署名、来源和许可，注明改动，并按相同许可共享。
+
+### 动作说明参考资料
+
+| 动作 | 参考资料 |
+| --- | --- |
+| 转头看向胸前、坐姿颈侧屈、双手前伸 | [UW Medicine 肩颈活动](https://rightasrain.uwmedicine.org/life/work/posture-neck-shoulder-pain-tips)、[Alberta Health 上背部练习](https://myhealth.alberta.ca/Health/aftercareinformation/pages/conditions.aspx?hwid=zp4447) |
+| 横臂拉伸、站姿弹力带划船、肩外旋 | [美国骨科医师学会肩部练习，第 2、6、9 项](https://www.orthoinfo.org/bodypart/shoulder/rotator-cuff-and-shoulder-conditioning-program/) |
+| 婴儿式前伸、猫牛式 | Cleveland Clinic 的[婴儿式](https://health.clevelandclinic.org/childs-pose)与[猫牛式](https://health.clevelandclinic.org/cat-cow-stretch)、[英国 NHS 普尔医院背阔肌拉伸，第 1 项](https://www.uhd.nhs.uk/uploads/about/docs/our_publications/patient_information_leaflets/Childrens_therapy/Childrens_physiotherapy/Upper_limb_stretching_sheet_2019_done.pdf) |
+| 站姿弹力带划船、弹力带水平拉开 | 英国 NHS 肩部力量练习的[划船](https://northcheshireandmersey.nhs.uk/media/3aaixkhv/shoulder-strengthening-exercises-patient-advice-sheet.pdf#page=12)与[水平拉开](https://northcheshireandmersey.nhs.uk/media/3aaixkhv/shoulder-strengthening-exercises-patient-advice-sheet.pdf#page=13)、[弹力带拉开时的肩部肌肉活动研究](https://pmc.ncbi.nlm.nih.gov/articles/PMC8975561/) |
+| 绳索面拉、单臂哑铃划船 | [NASM 面拉](https://www.nasm.org/resource-center/exercise-library/face-pull)、[Cleveland Clinic 哑铃划船](https://health.clevelandclinic.org/dumbbell-rows) |
+| 俯卧 T 字抬臂、哑铃侧平举 | 美国运动委员会（ACE）的[肩胛稳定练习](https://www.acefitness.org/resources/everyone/exercise-library/249/prone-scapular-shoulder-stabilization-series-i-y-t-w-o-formation/)和[侧平举](https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/) |
+
+以上参考资料的文字和插图版权归各自权利人所有。
 
 ## 模型来源
 

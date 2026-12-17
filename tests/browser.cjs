@@ -3,6 +3,9 @@ const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
 const { join } = require('node:path')
 const { pathToFileURL } = require('node:url')
+const stretches = require('../src/stretches.json')
+const strength = require('../src/strength.json')
+const descriptions = require('../src/descriptions.json')
 
 async function main() {
   const browser = await chromium.launch({
@@ -78,36 +81,71 @@ async function main() {
     const openStretch = page.locator('#stretch-open')
     const stretchPanel = page.locator('#stretch-panel[open]')
     const largeFigure = page.locator('#stretch-large[open]')
-    const checkStretch = async (name) => {
-      await stretchPanel.waitFor()
+    const checkExercise = async (id, selected) => {
+      const training = strength.some((row) => row.id === id)
+      const group = training ? strength : stretches
+      const move = group.find((row) => row.id === id)
+      const name = selected || descriptions[move.muscles[0]][0]
+      await stretchPanel.locator('#stretch-move').filter({ hasText: move.name }).waitFor()
+      assert.equal(await text('stretch-move'), move.name)
       assert.equal(await text('stretch-name'), name)
       assert.equal(await text('title'), name)
+      assert.equal(await text('stretch-count'), `${group.indexOf(move) + 1} / ${group.length}`)
+      assert.equal(
+        await page.locator('.exercise-tabs [aria-pressed="true"]').getAttribute('id'),
+        training ? 'type-strength' : 'type-stretch',
+      )
+      assert.equal(await text('stretch-duration'), move.equipment || move.duration)
       assert.ok(await stretchPanel.evaluate((el) => el.scrollWidth <= el.clientWidth))
       assert.doesNotMatch(await text('stretch-steps'), /[{}]/)
       assert.match(await page.locator('#stretch-source').getAttribute('href'), /^https:\/\//)
-      const poses = page.locator('#stretch-figure svg.pose')
-      assert.equal(await poses.count(), 2)
-      // Both poses must resolve to SVG symbols in the offline file.
-      assert.ok(
-        await poses.evaluateAll((figures) =>
-          figures.every((figure) => {
+      assert.equal(await page.locator('#exercise-credit').isVisible(), !!move.frames)
+      // Resolve every local SVG symbol, in instruction order, including reversed source frames.
+      const frames = move.frames || ['start', 'end']
+      assert.ok(frames.length === 2 || frames.length === 3)
+      assert.deepEqual(
+        await page.locator('#stretch-figure svg.pose').evaluateAll((figures) =>
+          figures.map((figure) => {
             const href = figure.querySelector('use')?.getAttribute('href')
-            return href?.startsWith('#') && document.getElementById(href.slice(1))
+            return href?.startsWith('#') && document.getElementById(href.slice(1))?.id
           }),
         ),
-        'Missing pose for ' + name,
+        frames.map((frame) => 'pose-' + id + '-' + frame),
+        'Incorrect poses for ' + move.name,
       )
     }
     await page.locator('#title').filter({ hasText: '大菱形肌' }).waitFor()
     await openStretch.click()
-    await checkStretch('大菱形肌')
+    await checkExercise('reach', '大菱形肌')
     assert.ok(await page.locator('#stretch-both').isVisible())
     assert.ok(await page.locator('#stretch-sides').isHidden())
     await page.locator('#stretch-close').click()
     await stretchPanel.waitFor({ state: 'hidden' })
 
+    await page.locator('#exercise-library').click()
+    const library = page.locator('#exercise-list')
+    const toggleModel = page.locator('#exercise-model')
+    await library.waitFor()
+    assert.equal(await library.locator('[data-exercise]').count(), 6)
+    await library.locator('[data-exercise="levator"]').click()
+    await checkExercise('levator', '肩胛提肌')
+    // No linked strength exercise for this muscle. Offer the library without changing the selection.
+    await page.locator('#type-strength').click()
+    await library.waitFor()
+    assert.equal(await library.locator('[data-exercise]').count(), 7)
+    assert.equal(await text('title'), '肩胛提肌')
+    assert.match(await text('exercise-list'), /肩胛提肌暂无对应的力量训练/)
+    assert.ok(await toggleModel.isHidden())
+    await library.locator('[data-exercise="rotation"]').click()
+    await checkExercise('rotation', '冈下肌')
+    await toggleModel.click()
+    assert.ok(await stretchPanel.evaluate((el) => !el.matches(':modal')))
+    await toggleModel.click()
+    assert.ok(await stretchPanel.evaluate((el) => el.matches(':modal')))
+    await page.locator('#stretch-close').click()
+
     await page.goto(url + '#stretch')
-    await checkStretch('肩胛提肌')
+    await checkExercise('levator', '肩胛提肌')
     assert.match(await text('cat'), /右侧/)
     assert.match(await text('stretch-steps'), /左侧胸前/)
     const firstPose = page.locator('#stretch-figure svg.pose use').first()
@@ -125,24 +163,54 @@ async function main() {
     await page.keyboard.press('Escape')
     await stretchPanel.waitFor({ state: 'hidden' })
     await openStretch.click()
-    await checkStretch('肩胛提肌')
+    await checkExercise('levator', '肩胛提肌')
 
     await page.setViewportSize({ width: 1280, height: 820 })
-    await checkStretch('肩胛提肌')
-    for (const name of ['斜方肌上束', '大菱形肌', '三角肌肩胛冈部', '肩胛提肌']) {
+    await checkExercise('levator', '肩胛提肌')
+    for (const { id } of [...stretches.slice(1), stretches[0]]) {
       await page.locator('#stretch-next').click()
-      await checkStretch(name)
+      await checkExercise(id)
     }
     await page.locator('#stretch-close').click()
     for (const muscle of ['小菱形肌', '斜方肌中束']) {
       await page.locator('#query').fill(muscle)
       await page.locator('.pick').first().click()
       await openStretch.click()
-      await checkStretch(muscle)
+      await checkExercise('reach', muscle)
       assert.equal(await text('stretch-move'), '双手前伸')
       await page.locator('#stretch-close').click()
     }
     await openStretch.click()
+    await page.locator('#type-strength').click()
+    await checkExercise('band-pull-apart', '斜方肌中束')
+    await page.locator('#exercise-contents').click()
+    assert.match(await text('exercise-list'), /与斜方肌中束相关/)
+    await page.locator('#exercise-contents').click()
+    await page.goto(url + '#strength')
+    for (const [index, { id }] of strength.entries()) {
+      if (index) await page.locator('#stretch-next').click()
+      await checkExercise(id)
+    }
+    await page.goto(url + '#strength/face-pull')
+    await checkExercise('face-pull', '三角肌肩胛冈部')
+    await pick('exercise-targets', '冈下肌')
+    await checkExercise('face-pull', '冈下肌')
+    assert.equal(await page.locator('#exercise-targets [aria-pressed="true"]').textContent(), '冈下肌')
+
+    await page.goto(url + '#strength/one-arm-dumbbell-row')
+    await checkExercise('one-arm-dumbbell-row', '背阔肌')
+    assert.equal(await firstPose.getAttribute('transform'), null)
+    await page.locator('#stretch-left').click()
+    assert.match(await text('cat'), /左侧/)
+    assert.match(await text('stretch-steps'), /左肘/)
+    const mirror = 'translate(512 0) scale(-1 1)'
+    assert.equal(await firstPose.getAttribute('transform'), mirror)
+    await page.locator('#stretch-zoom').click()
+    await largeFigure.waitFor()
+    assert.match(await text('stretch-large-title'), /左侧背阔肌.*单臂哑铃划船/)
+    assert.equal(await largeFigure.locator(`svg.pose use[transform="${mirror}"]`).count(), 3)
+    await page.locator('#stretch-shrink').click()
+    assert.ok(await stretchPanel.isVisible())
     await page.goto(url + '#foot')
     await stretchPanel.waitFor({ state: 'hidden' })
     await openStretch.waitFor({ state: 'hidden' })

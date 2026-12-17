@@ -93,7 +93,8 @@ void main(){
   fiber=f*(1.-smoothstep(.6,2.,fwidth(v)));
   col=mix(base,vec3(.974,.837,.742),smoothstep(.1,.98,tissue)*.84);
  }else col=mix(base,vec3(.76,.82,.82),smoothstep(.1,1.95,tissue));
- if(state>1.5)col=mix(vec3(.04,.62,.555),vec3(.55,.86,.75),.62*min(1.,tissue));
+ if(state>2.5)col=mix(vec3(.22,.48,.80),vec3(.62,.78,.95),.62*min(1.,tissue));
+ else if(state>1.5)col=mix(vec3(.04,.62,.555),vec3(.55,.86,.75),.62*min(1.,tissue));
  else if(state>.5)col=mix(col,vec3(.98,.91,.72),.32);
  vec3 c=col*(l+fiber)*(.13+.87*ao)+vec3(spec*.085+rim*.135)*ao;
  if(state>1.5)c+=vec3(.005,.05,.046);
@@ -101,7 +102,7 @@ void main(){
  gl_FragColor=vec4(c,1.);
 }`
 async function boot() {
-  const { meta, text, bytes, stretches } = JSON.parse($('contents').textContent)
+  const { meta, text, bytes, exercises } = JSON.parse($('contents').textContent)
   const raw = atob(bytes),
     binary = new Uint8Array(raw.length)
   for (let i = 0; i < raw.length; i++) binary[i] = raw.charCodeAt(i)
@@ -489,11 +490,17 @@ async function boot() {
   function draw() {
     frame = 0
     updateCam()
-    // A bilateral movement highlights the matching side as well as the selection.
-    if (active.s && bilateralTargets.has(active.k)) {
-      const other = find(active.k, -active.s)
-      if (other) other.u.state.value = stretchPanel.bilateral() ? 2 : other === hover ? 1 : 0
+    // Preserve normal selection and hover colours when a movement or a layer changes.
+    const move = stretchPanel.movement()
+    for (const p of exerciseParts) {
+      let state = p === active ? 2 : p === hover ? 1 : 0
+      if (move && (move.bilateral || p.s === active.s)) {
+        if (move.muscles.includes(p.k)) state = 2
+        else if (move.secondary?.includes(p.k)) state = 3
+      }
+      p.u.state.value = state
     }
+    ghost.material.color.setHex(active.u.state.value === 3 ? 0x478cdb : 0x08af97)
     renderer.render(scene, cam)
   }
   function invalidate() {
@@ -1175,10 +1182,14 @@ async function boot() {
       s == 1 ? '右侧' : '左侧',
     ),
   )
-  const bilateralTargets = new Set(
-    stretches.filter((move) => move.bilateral).flatMap((move) => move.muscles),
+  const exerciseKeys = new Set(
+    Object.values(exercises)
+      .flat()
+      .flatMap((row) => [...row.muscles, ...(row.secondary || [])]),
   )
-  const stretchPanel = setupStretches(stretches, {
+  const exerciseParts = parts.filter((p) => exerciseKeys.has(p.k))
+  const stretchPanel = setupExercises(exercises, {
+    nameOf: (id) => text[id][0],
     refresh: invalidate,
     changeSide: (s) => sBtns[s === 1 ? 1 : 0].click(),
     selectMuscle: (id) => {
@@ -1186,6 +1197,7 @@ async function boot() {
       region = '肩背'
       applyLayer(trio.includes(id) ? COMPARE : muscle.l, true)
       select(muscle)
+      if (id === 'm9') moveTo(side * 1.25, 0, new T.Vector3(60 * side, 490, 0), frameZoom(480, 500))
       return muscle
     },
   })
@@ -1520,9 +1532,10 @@ async function boot() {
   new ResizeObserver(resize).observe(field)
   sync(true)
   function fromHash() {
-    if (location.hash === '#stretch') {
+    const movement = location.hash.match(/^#(stretch|strength)(?:\/([a-z-]+))?$/)
+    if (movement) {
       side = 1
-      stretchPanel.launch()
+      stretchPanel.launch(movement[1], movement[2])
       return
     }
     stretchPanel.close()

@@ -10,18 +10,22 @@
 | --- | --- |
 | 中文名、所属区域、层级、位置或功能说明 | [descriptions.json](descriptions.json) |
 | 搜索别名、镜头预设、图层可见性、点选和标注 | [app.js](app.js) |
-| 肩颈动作、解剖结构编号、步骤和资料链接 | [stretches.json](stretches.json) |
-| 动作面板与插图 | [stretches.js](stretches.js)、[stretches.css](stretches.css)、[stretches.svg](illustrations/stretches.svg) |
+| 肩背动作、解剖结构编号、步骤和资料链接 | [stretches.json](stretches.json)、[strength.json](strength.json) |
+| 动作面板与插图 | [stretches.js](stretches.js)、[stretches.css](stretches.css)、[illustrations/](illustrations/) |
 | 布局、样式、说明弹窗 | [atlas.html](atlas.html) |
 | 浏览器依赖与单文件打包 | [build.cjs](build.cjs) |
 
-可用链接片段直接进入某个视角。现有入口为 `#shoulder`、`#compare`、`#stretch`、`#knee`、`#foot`（或 `#ankle`）、`#hand`、`#bones` 和 `#ligaments`。
+可用链接片段直接进入某个视角。现有入口为 `#shoulder`、`#compare`、`#stretch`、`#strength`、`#knee`、`#foot`（或 `#ankle`）、`#hand`、`#bones` 和 `#ligaments`。
 
-## 肩颈动作图示
+## 肩背动作图示
 
-`#stretch` 打开第一个示例。每个动作的 `muscles` 对应一组结构编号，翻页时显示其中第一项。当前试点中，每个编号只关联一个动作。文案中的 `{同}` 和 `{对}` 分别替换为选中侧和对侧。示意图默认拉伸人体右侧，选左侧时只镜像图形。双侧动作设置 `bilateral` 为 true。
+`#stretch` 和 `#strength` 分别打开第一项拉伸与力量动作。用 `#stretch/reach` 或 `#strength/rotation` 可直接打开指定动作。
 
-每个动作在 SVG 中提供 `pose-<id>-start` 和 `pose-<id>-end` 两组图形，坐标范围为 180 × 162。新增或调整动作时，请附可靠来源，核对前后视角和两侧指令，再运行浏览器测试。构建脚本会把插图和动作说明嵌入离线页面。
+- 每个动作的 `id` 在两个文件中全局唯一。`muscles` 列出重点观察的肌肉，`secondary` 可列出协同肌肉。多个动作可以对应同一块肌肉。翻页时默认选中第一项，从肌肉详情进入则优先保留当前选中项。
+- 图示默认以人体自身的右侧为例。单侧动作选左侧时会水平翻转图形，文案中的 `{同}` 和 `{对}` 分别替换为选中侧和对侧。双侧动作设置 `bilateral` 为 true。
+- 自绘图在 [stretches.svg](illustrations/stretches.svg) 或 [rotation.svg](illustrations/rotation.svg) 中提供 `pose-<id>-start`、`pose-<id>-end` 两组图形，坐标范围为 180 × 162。
+- 外部插图保留 Workout Guide 的 512 × 512 单色 SVG，路径为 `illustrations/workout-guide/<id>/frame-<编号>.svg`。按实际示范顺序填写 `frames`，其长度应与 `poses` 一致。构建时仅取矢量路径，由页面控制颜色。
+- 新增动作请核对姿势、视角、侧别及参考资料，保留[插图署名和改动说明](../ATTRIBUTION.md)，再运行构建和浏览器测试。
 
 ## 结构编号和分层
 

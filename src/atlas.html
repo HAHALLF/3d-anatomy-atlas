@@ -816,7 +816,15 @@
       </svg>
       <h1>人体解剖图</h1>
       <nav id="regions" aria-label="按身体区域浏览"></nav>
-      <button id="about">使用说明</button>
+      <div class="header-actions">
+        <button id="exercise-library" aria-haspopup="dialog" aria-controls="stretch-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m5 5 3-3 4 4-3 3zm7 13 3-3 4 4-3 3zm-9-11-1 1 4 4 1-1m10 2 1-1 4 4-1 1M8 8l8 8" />
+          </svg>
+          肩背动作
+        </button>
+        <button id="about" aria-label="使用说明">使用说明</button>
+      </div>
     </header>
     <main>
       <section id="stage">
@@ -844,7 +852,7 @@
               <circle cx="10" cy="5" r="2.3" />
               <path d="M3 12l8-2q5-1 7-7M11 10l2 5-4 6m4-6 7 5" />
             </svg>
-            拉伸与放松
+            肩背动作
             <span id="stretch-hint"></span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
           </button>
@@ -869,20 +877,31 @@
           </label>
           <div id="list"></div>
         </div>
-        <dialog id="stretch-panel" aria-labelledby="stretch-heading">
+        <dialog id="stretch-panel" aria-label="肩背动作">
           <div class="stretch-head">
-            <h3 id="stretch-heading">拉伸与放松</h3>
-            <button id="stretch-close" aria-label="关闭拉伸图示" title="返回结构详情">
+            <div class="exercise-tabs" role="group" aria-label="动作类型">
+              <button id="type-stretch">
+                拉伸放松
+                <span></span>
+              </button>
+              <button id="type-strength">
+                力量训练
+                <span></span>
+              </button>
+            </div>
+            <button id="exercise-model" aria-pressed="false">看模型</button>
+            <button id="stretch-close" aria-label="关闭动作图示" title="返回结构详情">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" /></svg>
             </button>
           </div>
+          <div id="exercise-list" aria-label="动作目录" hidden></div>
           <div id="stretch-body">
             <div class="stretch-target">
               <div>
                 <div id="stretch-name"></div>
                 <h2 id="stretch-move" aria-live="polite"></h2>
               </div>
-              <div class="pair" id="stretch-sides" role="group" aria-label="拉伸侧别">
+              <div class="pair" id="stretch-sides" role="group" aria-label="动作侧别">
                 <button id="stretch-left">左侧</button>
                 <button id="stretch-right">右侧</button>
               </div>
@@ -892,7 +911,7 @@
               <span id="stretch-figure" class="pose-row"></span>
               <span class="stretch-key">
                 <span id="stretch-view"></span>
-                <span class="zone">牵拉区域</span>
+                <span id="stretch-zone" class="zone">牵拉区域</span>
                 <span class="enlarge">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="10" cy="10" r="6.5" />
@@ -902,14 +921,15 @@
                 </span>
               </span>
             </button>
+            <div id="exercise-targets" role="group" aria-label="点选肌肉，在模型中查看"></div>
             <ol id="stretch-steps"></ol>
             <div class="stretch-time">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <svg id="stretch-clock" class="ico" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="13" r="8" />
                 <path d="M12 9v4l3 2M10 2h4" />
               </svg>
               <span id="stretch-duration"></span>
-              · 保持呼吸，以舒适为限
+              <span id="stretch-pace"></span>
             </div>
             <p class="stretch-caution">
               <strong id="stretch-tip"></strong>
@@ -918,6 +938,28 @@
             <div class="stretch-ref">
               动作参考　
               <a id="stretch-source" target="_blank" rel="noopener noreferrer"></a>
+              <div id="exercise-credit">
+                图示　
+                <a id="exercise-original" target="_blank" rel="noopener noreferrer">Bryl Lim</a>
+                <span id="exercise-upstream">
+                  ·
+                  <a
+                    href="https://github.com/everkinetic/data/blob/main/dist/svg/0018-tension.svg"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Everkinetic
+                  </a>
+                </span>
+                ·
+                <a
+                  href="https://creativecommons.org/licenses/by-sa/4.0/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  CC BY-SA 4.0
+                </a>
+              </div>
             </div>
           </div>
           <div class="stretch-nav">
@@ -925,7 +967,13 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
               上一个
             </button>
-            <span id="stretch-count"></span>
+            <button id="exercise-contents" aria-controls="exercise-list" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11" />
+              </svg>
+              <span id="exercise-browse">目录</span>
+              <span id="stretch-count"></span>
+            </button>
             <button id="stretch-next">
               下一个
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
@@ -949,7 +997,7 @@
       <button onclick="this.parentElement.close()">关闭 ✕</button>
       <h3>探索人体</h3>
       <p>
-        在「肩背」点选肩胛提肌、斜方肌上束或中束、大小菱形肌、三角肌肩胛冈部，可打开「拉伸与放松」。图示按人体自身区分左右。动作仅供学习，不能依据疼痛部位判断该拉伸哪块肌肉。
+        点击「肩背动作」浏览拉伸与力量训练，或从支持的肌肉详情进入。点击动作图放大，点击肌肉名称切换模型层次。手机上点「看模型」可旋转查看，再点「看图示」返回。青绿色表示重点观察的肌肉，蓝色表示其他参与肌肉。部分肌肉在不同深度，可能被遮挡。左右以人体自身为准。图示仅供学习，不能依据疼痛部位判断适合的动作。
       </p>
       <p>
         左键拖动旋转，滚轮缩放，右键拖动平移。触屏用一指旋转、双指缩放或移动。双击结构可放大，按 Esc
@@ -975,6 +1023,17 @@
         青绿色表示选中，透过骨骼的浅色部分表示被遮挡的范围。颜色和层次为示意，部分小肌群与成组韧带合并展示。本图用于了解结构位置，不能用于诊断损伤。
       </p>
       <h3>模型与资料</h3>
+      <p>
+        肩背动作图由本项目绘制，部分引自
+        <a href="https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389">
+          Workout Guide
+        </a>
+        （© 2026 Bryl Lim，侧平举含
+        <a href="https://github.com/everkinetic/data/blob/main/dist/svg/0018-tension.svg">Everkinetic</a>
+        的改编图）。图谱调整了配色、帧序、标注和左右朝向，图示按
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+        共享。
+      </p>
       <p>
         <a href="https://github.com/HAHALLF/3d-anatomy-atlas">3D Anatomy Atlas 源码</a>
         · 原创程序按 MIT 许可开放。模型和标注按 CC BY-SA 4.0 共享。

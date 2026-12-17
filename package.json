@@ -18,7 +18,7 @@
     "test": "node --test tests/geometry.test.cjs",
     "test:browser": "node tests/browser.cjs",
     "check": "npm test && node src/build.cjs --check",
-    "format": "prettier --write src/*.js src/*.cjs src/*.css src/atlas.html src/stretches.json tests/*.cjs"
+    "format": "prettier --write src/*.js src/*.cjs src/*.css src/atlas.html src/stretches.json src/strength.json tests/*.cjs"
   },
   "devDependencies": {
     "esbuild": "0.25.10",
