@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>人体解剖图 · 交互图谱</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #1e373d;
+        --sub: #62767b;
+        --line: #dce5e5;
+        --teal: #00786e;
+        --soft: #e4f4ef;
+        --bg: #f6f9f9;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          -apple-system,
+          'PingFang SC',
+          'Microsoft Yahei',
+          sans-serif;
+        color: var(--ink);
+        background: white;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        gap: 6px;
+        padding: 7px 11px;
+        border-radius: 8px;
+        white-space: nowrap;
+        transition: background 0.15s;
+      }
+      button:hover {
+        background: #eaf1f1;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #009585;
+        outline-offset: -2px;
+      }
+      button svg,
+      .ico {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vertical-align: middle;
+      }
+      header {
+        height: 67px;
+        display: flex;
+        align-items: center;
+        padding: 0 25px;
+        gap: 13px;
+        border-bottom: 1px solid var(--line);
+      }
+      header .mark {
+        color: var(--teal);
+        height: 35px;
+        width: 35px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+        letter-spacing: 1px;
+        font-weight: 680;
+      }
+      header span {
+        font-size: 11px;
+        letter-spacing: 2px;
+        color: #75888c;
+        border-left: 1px solid var(--line);
+        padding-left: 14px;
+      }
+      #about {
+        margin-left: auto;
+        color: var(--sub);
+        font-size: 13px;
+      }
+      main {
+        display: grid;
+        height: calc(100dvh - 67px);
+        grid-template-columns: minmax(0, 1fr) clamp(322px, 27vw, 396px);
+      }
+      #stage {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 48% 43%, #fff 0, #f2f6f5 55%, #e2ebec 100%);
+      }
+      #field {
+        position: absolute;
+        inset: 59px 0 64px;
+        touch-action: none;
+        user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #status {
+        position: absolute;
+        inset: 40% 10% auto;
+        text-align: center;
+        color: var(--sub);
+      }
+      #labels,
+      #leaders {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        user-select: none;
+      }
+      .tag {
+        font-size: 13px;
+        font-weight: 550;
+        pointer-events: auto;
+        position: absolute;
+        transform: translateY(-50%);
+        background: #fffffff2;
+        box-shadow: 0 1px 5px #183a4212;
+        border: 1px solid #d4dfdf;
+        padding: 5px 11px;
+        border-radius: 7px;
+      }
+      .tag.on {
+        color: white;
+        background: var(--teal);
+        border-color: var(--teal);
+        box-shadow: 0 2px 8px #006b5d33;
+      }
+      #tip {
+        position: absolute;
+        pointer-events: none;
+        display: none;
+        background: #163338eb;
+        border-radius: 6px;
+        color: white;
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .floater {
+        background: #ffffffed;
+        box-shadow: 0 2px 7px #24363909;
+        border: 1px solid #d9e4e4;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        padding: 4px;
+        gap: 1px;
+        font-size: 13px;
+      }
+      #layers,
+      #views,
+      #tools,
+      #switches {
+        position: absolute;
+        z-index: 2;
+      }
+      #layers {
+        top: 17px;
+        left: 20px;
+      }
+      #views {
+        bottom: 19px;
+        left: 20px;
+      }
+      #tools {
+        bottom: 19px;
+        right: 20px;
+      }
+      #switches {
+        top: 17px;
+        right: 20px;
+      }
+      #switches button,
+      #tools button {
+        padding: 7px;
+      }
+      #layers button.on,
+      #solo.on {
+        background: var(--teal);
+        color: white;
+      }
+      #views .on,
+      #switches button.on,
+      .pair .on {
+        color: #006f63;
+        background: var(--soft);
+        font-weight: 600;
+      }
+      #zoomval {
+        font: 12px system-ui;
+        min-width: 48px;
+        text-align: center;
+      }
+      #instructions {
+        position: absolute;
+        bottom: 32px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 12px;
+        color: #566e73;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      aside {
+        border-left: 1px solid var(--line);
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      #info {
+        padding: 22px 24px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      #cat {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--teal);
+        font-weight: 600;
+        letter-spacing: 0.6px;
+      }
+      #cat:before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        background: #0c9587;
+        border-radius: 100%;
+      }
+      h2 {
+        font-size: 26px;
+        font-weight: 650;
+        letter-spacing: 0.8px;
+        line-height: 1.4;
+        margin: 8px 0 0;
+      }
+      #eng {
+        font-size: 13px;
+        color: var(--sub);
+        letter-spacing: 0.3px;
+        margin: 1px 0 14px;
+      }
+      #facts {
+        display: grid;
+        grid-template-columns: 34px auto;
+        gap: 8px 10px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      #facts b {
+        color: var(--sub);
+        font-size: 12px;
+        padding-top: 2px;
+        font-weight: 500;
+      }
+      #ops {
+        display: flex;
+        gap: 7px;
+        margin-top: 18px;
+      }
+      #ops button {
+        border: 1px solid #d3e0df;
+        font-size: 13px;
+        padding: 7px 8px;
+        flex: 1;
+      }
+      #ops button:first-child {
+        flex: 1.4;
+      }
+      #ops button svg {
+        width: 16px;
+        height: 16px;
+      }
+      #ops #solo {
+        background-color: #e2f3ef;
+        color: #006e62;
+        border-color: #c8e5de;
+      }
+      #ops #solo.on {
+        color: white;
+        background: var(--teal);
+      }
+      #directory {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        flex: 1;
+      }
+      .listtop {
+        padding: 16px 22px 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      h3 {
+        margin: 0;
+        font-weight: 630;
+        font-size: 16px;
+      }
+      .pair {
+        display: flex;
+        margin-left: auto;
+        background: #f2f6f6;
+        border-radius: 8px;
+        padding: 3px;
+      }
+      .pair button {
+        padding: 4px 11px;
+        font-size: 12px;
+        border-radius: 6px;
+      }
+      .pair .on {
+        background: white;
+        box-shadow: 0 1px 4px #16373817;
+      }
+      .searchbox {
+        margin: 0 22px 10px;
+        position: relative;
+        color: #678083;
+      }
+      .searchbox svg {
+        position: absolute;
+        top: 10px;
+        left: 11px;
+        width: 16px;
+        height: 16px;
+      }
+      input {
+        width: 100%;
+        height: 36px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        padding: 0 11px 0 34px;
+        background: var(--bg);
+        font-size: 13px;
+        color: var(--ink);
+      }
+      #list {
+        overflow: auto;
+        padding: 0 14px 15px;
+        scrollbar-width: thin;
+        scrollbar-color: #cddcdb transparent;
+        flex: 1;
+      }
+      #list h4 {
+        margin: 0;
+        padding: 10px 9px 6px;
+        color: #698085;
+        font-size: 12px;
+        font-weight: 500;
+        background: white;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        border-radius: 8px;
+      }
+      .row:hover {
+        background: #f4f7f7;
+      }
+      .row.on {
+        background: var(--soft);
+        color: #006d60;
+        font-weight: 600;
+      }
+      .row .pick {
+        flex: 1;
+        justify-content: flex-start;
+        gap: 10px;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px #34271019;
+      }
+      .eye {
+        color: #5f777a;
+      }
+      .eye svg {
+        width: 16px;
+      }
+      .row.off {
+        color: #789092;
+      }
+      .off .eye {
+        color: #94a6a6;
+      }
+      #empty {
+        padding: 22px 12px;
+        color: var(--sub);
+      }
+      #unhide {
+        color: var(--teal);
+        font-size: 12px;
+        padding: 5px;
+      }
+      #unhide[hidden] {
+        display: none;
+      }
+      dialog {
+        padding: 22px 28px;
+        border: none;
+        max-width: min(480px, 91vw);
+        border-radius: 15px;
+        box-shadow: 0 16px 55px #1d3e4922;
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #18393652;
+      }
+      dialog a {
+        color: var(--teal);
+      }
+      dialog p {
+        line-height: 1.8;
+      }
+      dialog button {
+        float: right;
+      }
+      dialog h3 {
+        margin-top: 5px;
+      }
+      #stage:fullscreen {
+        width: 100%;
+        height: 100%;
+      }
+      @media (max-width: 1260px) {
+        #instructions {
+          display: none;
+        }
+      }
+      @media (max-height: 790px) {
+        #info {
+          padding: 14px 19px;
+        }
+        #facts {
+          gap: 5px 6px;
+          font-size: 13px;
+        }
+        #ops {
+          margin-top: 11px;
+        }
+        #eng {
+          margin-bottom: 9px;
+        }
+        h2 {
+          font-size: 23px;
+          margin-top: 4px;
+        }
+        .listtop {
+          padding-top: 11px;
+          padding-bottom: 8px;
+        }
+      }
+      @media (max-width: 830px) {
+        header {
+          height: 52px;
+          padding: 0 13px;
+          gap: 8px;
+        }
+        h1 {
+          font-size: 17px;
+        }
+        header span {
+          display: none;
+        }
+        header .mark {
+          width: 29px;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+          height: auto;
+        }
+        #stage {
+          height: max(460px, 58dvh);
+        }
+        aside {
+          border: none;
+        }
+        #field {
+          inset: 52px 0 50px;
+        }
+        #info {
+          padding: 16px 20px;
+        }
+        #layers,
+        #views {
+          left: 9px;
+        }
+        #tools,
+        #switches {
+          right: 9px;
+        }
+        #switches,
+        #layers {
+          top: 10px;
+        }
+        #tools,
+        #views {
+          bottom: 10px;
+        }
+        .floater {
+          font-size: 12px;
+          padding: 3px;
+        }
+        .floater button,
+        #tools button,
+        #switches button {
+          padding: 6px 8px;
+        }
+        .tag {
+          font-size: 11px;
+          padding: 4px 7px;
+        }
+        #zoomval {
+          min-width: 37px;
+        }
+        #list {
+          max-height: 52vh;
+          flex: auto;
+        }
+      }
+      @media (max-width: 410px) {
+        .floater button,
+        #switches button,
+        #tools button {
+          padding: 5px;
+        }
+        #switches button,
+        #tools button {
+          width: 29px;
+        }
+        #zoomval {
+          display: none;
+        }
+      }
+
+      .special {
+        color: var(--teal);
+        margin-left: 3px;
+        position: relative;
+      }
+      .special:before {
+        content: '';
+        position: absolute;
+        left: -2px;
+        height: 16px;
+        border-left: 1px solid var(--line);
+      }
+      @media (max-width: 500px) {
+        #layers button {
+          padding-inline: 6px;
+        }
+        #switches button {
+          padding: 5px;
+          width: 28px;
+        }
+      }
+      @media (max-width: 360px) {
+        #switches button:last-child {
+          display: none;
+        }
+        #layers button {
+          padding-inline: 4px;
+        }
+      }
+      @media (max-width: 1050px) and (min-width: 831px) {
+        #layers button {
+          padding-inline: 5px;
+        }
+      }
+      @media (max-height: 610px) and (min-width: 831px) {
+        aside {
+          overflow: auto;
+        }
+        #directory {
+          min-height: 310px;
+        }
+      }
+
+      #regions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        gap: clamp(1px, 0.52vw, 10px);
+        min-width: 0;
+      }
+      #regions button {
+        font-size: 14px;
+        color: #455f63;
+        font-weight: 530;
+        padding: 8px clamp(7px, 0.9vw, 15px);
+      }
+      #regions button.on {
+        color: var(--teal);
+        background: var(--soft);
+        font-weight: 650;
+      }
+      h1,
+      #about {
+        white-space: nowrap;
+      }
+      #list {
+        position: relative;
+        overflow-anchor: none;
+      }
+      #list h4 {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      #layers button[hidden],
+      #views button[hidden] {
+        display: none;
+      }
+      .row .pick {
+        white-space: normal;
+        text-align: left;
+      }
+      .row .dot {
+        flex: none;
+      }
+      .row .eye {
+        flex-shrink: 0;
+      }
+      #eng {
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+      #info h2 {
+        font-size: clamp(21px, 2vw, 26px);
+        text-wrap: balance;
+      }
+      .tag {
+        max-width: 175px;
+        white-space: normal;
+        line-height: 1.45;
+      }
+      @media (max-width: 1070px) {
+        header {
+          height: 98px;
+          padding: 6px 16px 0;
+          display: grid;
+          grid-template-columns: 35px 1fr auto;
+          grid-template-rows: 42px 48px;
+          gap: 0 8px;
+        }
+        #regions {
+          grid-column: 1/-1;
+          grid-row: 2;
+          justify-content: space-between;
+          overflow-x: auto;
+          scrollbar-width: none;
+          gap: 3px;
+          padding: 0 2px;
+        }
+        #regions button {
+          font-size: 13px;
+          padding: 7px 11px;
+        }
+        main {
+          height: calc(100dvh - 98px);
+        }
+      }
+      @media (max-width: 830px) {
+        header {
+          padding: 3px 10px 0;
+          height: 88px;
+          grid-template-rows: 39px 43px;
+          gap: 0 5px;
+        }
+        main {
+          height: auto;
+        }
+        #regions button {
+          padding: 6px 9px;
+        }
+        #layers button {
+          padding: 6px;
+        }
+        .tag {
+          max-width: 105px;
+        }
+        #layers,
+        #views {
+          left: 6px;
+        }
+        #switches,
+        #tools {
+          right: 6px;
+        }
+        #field {
+          inset: 54px 0 53px;
+        }
+      }
+      @media (max-width: 465px) {
+        #layers button {
+          font-size: 12px;
+          padding: 6px 5px;
+        }
+        #switches button {
+          padding: 4px;
+          width: 26px;
+        }
+        #layers {
+          gap: 0;
+        }
+        #switches svg {
+          width: 16px;
+        }
+      }
+      @media (max-width: 380px) {
+        #switches button:last-child {
+          display: none;
+        }
+        #layers button {
+          padding: 6px 4px;
+        }
+      }
+      @media (max-width: 340px) {
+        #layers button {
+          padding: 6px 3px;
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 620px) {
+        header {
+          height: 117px;
+          grid-template-rows: 39px 72px;
+        }
+        #regions {
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          grid-template-rows: repeat(2, 32px);
+          gap: 1px;
+          overflow: visible;
+        }
+        #regions button {
+          padding: 4px 0;
+        }
+        #layers:has(#joint:not([hidden])) button {
+          padding-inline: 3px;
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 365px) {
+        #layers:has(#joint:not([hidden])) button {
+          padding-inline: 2px;
+          font-size: 10px;
+        }
+        #layers button {
+          padding-inline: 3px;
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 500px) {
+        #layers {
+          max-width: calc(100% - 108px);
+        }
+        #layers button {
+          flex: 1 1 auto;
+          padding-inline: 3px;
+        }
+      }
+      @media (max-width: 380px) {
+        #layers {
+          max-width: calc(100% - 80px);
+        }
+      }
+      @media (max-width: 341px) {
+        #layers button,
+        #layers:has(#joint:not([hidden])) button {
+          padding-inline: 2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg class="ico mark" viewBox="0 0 36 36">
+        <path
+          d="M14 3v5C12 12 7 11 3 15l2 12 7 4 3-10-2-6m9-12v5c2 4 7 3 11 7l-2 12-7 4-3-10 2-6M4 15l9 3m19-3-9 3"
+          stroke-width="2"
+        />
+        <path d="M18 9v23" stroke-dasharray="1.5 3" stroke-width="2.8" />
+      </svg>
+      <h1>人体解剖图</h1>
+      <nav id="regions" aria-label="按身体区域浏览"></nav>
+      <button id="about">使用说明</button>
+    </header>
+    <main>
+      <section id="stage">
+        <div id="field">
+          <div id="status">正在载入全身模型…</div>
+          <svg id="leaders"></svg>
+          <div id="labels"></div>
+          <div id="tip"></div>
+        </div>
+        <div class="floater" id="layers"></div>
+        <div class="floater" id="switches"></div>
+        <div class="floater" id="views"></div>
+        <div id="instructions">拖动旋转　·　滚轮缩放　·　点击选取</div>
+        <div class="floater" id="tools"></div>
+      </section>
+      <aside>
+        <section id="info">
+          <div id="cat"></div>
+          <h2 id="title"></h2>
+          <div id="eng"></div>
+          <div id="facts"></div>
+          <div id="ops"></div>
+        </section>
+        <div id="directory">
+          <div class="listtop">
+            <h3>结构目录</h3>
+            <button id="unhide" hidden>恢复隐藏</button>
+            <div class="pair" id="sides"></div>
+          </div>
+          <label class="searchbox">
+            <svg class="ico" viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="7" />
+              <path d="M15 15l6 6" />
+            </svg>
+            <input
+              id="query"
+              type="search"
+              aria-label="查找结构"
+              placeholder="全身搜索 · 名称、区域或英文"
+            />
+          </label>
+          <div id="list"></div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="help">
+      <button onclick="this.parentElement.close()">关闭 ✕</button>
+      <h3>探索人体</h3>
+      <p>
+        左键拖动旋转，滚轮缩放，右键拖动平移。触屏用一指旋转、双指缩放或移动。双击结构可放大，按 Esc
+        退出单独查看。左右按人体自身方向标记。
+      </p>
+      <p>
+        点「足部」查看足踝韧带，用左下方按钮切换视角。「足背」和「足底」暂时移开小腿骨及其相连的踝部韧带。「足底深层」还会隐藏足底长韧带与跖浅横韧带。点「全足」可恢复。
+      </p>
+      <p>
+        选择其他区域的「韧带」也能查看相应关节。点目录名称会放大目标，点「单独查看」可移开周围的骨骼和其他结构。
+      </p>
+      <p>
+        「膝部」默认从前外侧查看髌外侧支持带。通过目录选择髌内侧支持带会转到另一面。「关节内」隐去股骨和髌骨，方便俯看半月板与交叉韧带。
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK561512/">膝关节解剖参考</a>
+      </p>
+      <p>
+        在「内缘对照」中只保留骨架和三组肌肉，方便对比肩胛提肌、小菱形肌和大菱形肌。切回「浅层」看斜方肌如何覆盖它们。目录可选取被遮挡的结构，眼睛图标切换可见性。
+      </p>
+      <p>
+        「浅层」「中层」「深层」逐层移去外侧肌肉。「骨骼」包含骨、软骨与牙齿等。「韧带」保留骨骼和韧带、半月板、关节盘等结构。「附属」显示肌腱、支持带和滑囊等。模型不含皮肤。筋膜、腱膜和关节囊默认隐藏，可从目录单独打开。
+      </p>
+      <p>
+        青绿色表示选中，透过骨骼的浅色部分表示被遮挡的范围。颜色和层次为示意，部分小肌群与成组韧带合并展示。本图用于了解结构位置，不能用于诊断损伤。
+      </p>
+      <h3>模型与资料</h3>
+      <p>
+        <a href="https://github.com/HAHALLF/shoulder-atlas">Shoulder Atlas 源码</a>
+        · 原创程序按 MIT 许可开放。模型和标注按 CC BY-SA 4.0 共享。
+        <a href="https://github.com/HAHALLF/shoulder-atlas/blob/main/ATTRIBUTION.md">
+          查看完整署名与改动
+        </a>
+      </p>
+      <p>
+        <a href="https://github.com/MJunJunJun/anatomy-digital-models">Anatomy Digital v1.0</a>
+        · Arjun Technology，基于
+        <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a>
+        （Gauthier Kervyn、Marcin Zielinski）及
+        <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html">BodyParts3D</a>
+        （© The Database Center for Life Science，
+        <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 JP</a>
+        ）。此处对模型作了分层、对称复用、压缩、配色与中文标注。改编模型按
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+        共享。
+      </p>
+      <p>
+        解剖参考　
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK538319/">NCBI · 肩胛骨</a>
+        　
+        <a
+          href="https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs"
+        >
+          OpenStax · 肩带与上肢
+        </a>
+        　
+        <a
+          href="https://openstax.org/books/anatomy-and-physiology-2e/pages/11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs"
+        >
+          骨盆与下肢
+        </a>
+        　
+        <a
+          href="https://openstax.org/books/anatomy-and-physiology-2e/pages/11-3-axial-muscles-of-the-head-neck-and-back"
+        >
+          头颈和背部
+        </a>
+        　
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK513237/">NCBI · 肌腱</a>
+      </p>
+      <p>
+        关节参考　
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK546698/">足踝</a>
+        　
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7509702/">腕部</a>
+        　
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK537018/">肩</a>
+        　
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK560907/">肘</a>
+        　
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK526019/">髋</a>
+        　
+        <a href="https://xtjp.fudan.edu.cn/Upload/Files/201804100314393640155.pdf">人体解剖学名词</a>
+      </p>
+      <details>
+        <summary>Shoulder Atlas · MIT</summary>
+        <pre style="white-space: pre-wrap; font-size: 11px">__CODE_LICENSE__</pre>
+      </details>
+      <details>
+        <summary>Three.js · MIT</summary>
+        <pre style="white-space: pre-wrap; font-size: 11px">__LICENSE__</pre>
+      </details>
+    </dialog>
+    <script>
+      __THREE__
+    </script>
+    <script id="contents" type="application/json">
+      __DATA__
+    </script>
+    <script>
+      __JS__
+    </script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "shoulder-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interactive Chinese 3D anatomy atlas with a standalone offline viewer",
+  "license": "SEE LICENSE IN ATTRIBUTION.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HAHALLF/shoulder-atlas.git"
+  },
+  "homepage": "https://hahallf.github.io/shoulder-atlas/",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node src/build.cjs",
+    "pack:models": "node src/pack.cjs",
+    "test": "node --test tests/geometry.test.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "check": "npm test && node src/build.cjs --check",
+    "format": "prettier --write src/*.js src/*.cjs src/atlas.html tests/*.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "meshoptimizer": "0.24.0",
+    "playwright-core": "1.55.0",
+    "prettier": "3.6.2",
+    "three": "0.180.0"
+  }
+}

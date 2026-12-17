@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.log
+*.zip
+*.glb
+*.blend
+/foot-preview.png
+/knee-preview.png
+/preview.png
+/lumbar-reference.png
+.env
+.env.*

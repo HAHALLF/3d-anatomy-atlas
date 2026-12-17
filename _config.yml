@@ -1,0 +1,12 @@
+# GitHub Pages serves the checked-in offline viewer from the root of main.
+exclude:
+  - src
+  - docs
+  - tests
+  - node_modules
+  - package.json
+  - package-lock.json
+  - README.md
+  - CONTRIBUTING.md
+  - ATTRIBUTION.md
+  - LICENSE

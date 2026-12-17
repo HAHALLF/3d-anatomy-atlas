@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+/index.html linguist-generated=true -diff
+/src/geometry.json linguist-generated=true -diff
+/package-lock.json linguist-generated=true
