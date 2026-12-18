@@ -4,34 +4,25 @@
 | --- | --- |
 | 本项目原创的程序、页面模板、构建脚本、测试和开发文档 | [MIT](LICENSE) |
 | [模型数据](src/geometry.json)、[解剖标注](src/descriptions.json)和 [3D 视图截图](docs/images) | [CC BY-SA 4.0](docs/licenses/CC-BY-SA-4.0.txt) |
-| [动作图示和中文动作说明](#动作图示) | [CC BY-SA 4.0](docs/licenses/CC-BY-SA-4.0.txt) |
+| [58 个原创 3D 动画](src/animations) | [MIT](LICENSE) |
+| [中文动作说明](#动作说明与参考资料) | [CC BY-SA 4.0](docs/licenses/CC-BY-SA-4.0.txt) |
 | 打包进网页的 Three.js | [MIT，Three.js authors](https://github.com/mrdoob/three.js/blob/r180/LICENSE) |
 
-`index.html` 同时包含以上内容。页面的「使用说明」保留了许可证与来源。分发离线版时请保留这些通知。分享改编后的模型时请标明作者、来源、许可和改动，并按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享改编模型。
+在线图谱由 `index.html` 和 [模型分包](assets/) 组成，离线文件内嵌全部分包。页面的「使用说明」保留了许可证与来源。分发离线版时请保留这些通知。分享改编后的模型时请标明作者、来源、许可和改动，并按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享改编模型。
 
-Original viewer code and developer documentation are MIT licensed. The anatomy meshes, annotations, exercise artwork, Chinese exercise descriptions and screenshots are licensed under CC BY-SA 4.0. The bundled HTML includes components under both licenses.
+Original viewer code, 3D exercise animations and developer documentation are MIT licensed. The anatomy meshes, annotations, Chinese exercise descriptions and screenshots are licensed under CC BY-SA 4.0. The bundled HTML includes components under both licenses.
 
-## 动作图示
+## 动作说明与参考资料
 
-本项目编写了 58 个动作的中文说明，其中 38 个动作使用本项目绘制的图示，20 个使用 Workout Guide 的图示。中文动作说明、自绘图和下列改编图均按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。
+58 个动作均使用本项目原创的 3D 动画，含程序生成的人偶、器械和动作轨迹，采用 [MIT 许可](LICENSE)。中文动作说明采用 [CC BY-SA 4.0](docs/licenses/CC-BY-SA-4.0.txt)。每条记录的 `source` 和 `url` 列出参考机构和原文链接。
 
-每条动作记录的 `source` 和 `url` 列出动作说明参考的机构和原文链接。带有 `frames` 的记录使用 Workout Guide 图示，编号按网页展示顺序排列。
-
-| 身体部位 | 动作说明与逐项参考资料 | 本项目绘制的图示 |
-| --- | --- | --- |
-| 头颈、胸腹 | [upper-body.json](src/exercises/upper-body.json) | [upper-body.svg](src/illustrations/upper-body.svg) |
-| 肩背 | [shoulder.json](src/exercises/shoulder.json) | [肩颈及上背拉伸图](src/illustrations/stretches.svg)、[弹力带肩外旋图](src/illustrations/rotation.svg)、[俯卧 T 字抬臂](src/illustrations/prone-t-raise.svg) |
-| 上臂、前臂、手部 | [arm.json](src/exercises/arm.json) | [arm.svg](src/illustrations/arm.svg) |
-| 腰盆、大腿 | [hip-thigh.json](src/exercises/hip-thigh.json) | [hip-thigh.svg](src/illustrations/hip-thigh.svg)、[鸟狗式](src/illustrations/bird-dog.svg) |
-| 膝部、小腿、足部 | [lower-leg.json](src/exercises/lower-leg.json) | [lower-leg.svg](src/illustrations/lower-leg.svg) |
-
-### Workout Guide 与 Everkinetic
-
-[引入的 SVG 文件](src/illustrations/workout-guide) 来自 [Workout Guide](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets)，© 2026 [Bryl Lim](https://bryllim.com)，采用 [CC BY-SA 4.0](https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/LICENSE-ASSETS)。
-
-其中四个动作的原始文件 `frame-1.svg` 由 Bryl Lim 将 [Everkinetic](https://github.com/everkinetic/data) 的作品（CC BY-SA 4.0）栅格化、转为单色并重新描摹成矢量图。原图分别为[站姿哑铃弯举](https://github.com/everkinetic/data/blob/main/dist/svg/0224-tension.svg)、[坐姿过头臂屈伸](https://github.com/everkinetic/data/blob/main/dist/svg/0194-tension.svg)、[仰卧臀桥](https://github.com/everkinetic/data/blob/main/dist/svg/0109-tension.svg)和[哑铃侧平举](https://github.com/everkinetic/data/blob/main/dist/svg/0018-tension.svg)。详见[原图链接清单](src/illustrations/workout-guide/sources.json)和[上游逐帧署名](https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/manifest.json)。
-
-本项目保留原始 SVG 路径，每个动作选用两帧或三帧。网页内嵌图示，按动作步骤调整顺序、画框留白、配色和中文标注，需要换侧时水平翻转。再发布改编图时请保留署名、来源和许可，注明改动，并按相同许可共享。
+| 身体部位 | 动作说明与逐项参考资料 |
+| --- | --- |
+| 头颈、胸腹 | [upper-body.json](src/exercises/upper-body.json) |
+| 肩背 | [shoulder.json](src/exercises/shoulder.json) |
+| 上臂、前臂、手部 | [arm.json](src/exercises/arm.json) |
+| 腰盆、大腿 | [hip-thigh.json](src/exercises/hip-thigh.json) |
+| 膝部、小腿、足部 | [lower-leg.json](src/exercises/lower-leg.json) |
 
 ### 肩背动作参考资料与补充研究
 
@@ -56,6 +47,6 @@ Original viewer code and developer documentation are MIT licensed. The anatomy m
 
 ## 本项目的改动
 
-从 Full GLB 包中选取骨骼、关节和肌肉三个系统，转换坐标，校正部分左右侧标记，对称网格复用，部分网格简化，烘焙明暗，量化压缩，并添加分层、配色、中文名称与位置和功能说明。详见[转换程序](src/pack.cjs)。
+从 Full GLB 包中选取骨骼、关节和肌肉三个系统，转换坐标，校正部分左右侧标记，对称网格复用，部分网格简化，烘焙明暗，量化压缩，并添加分层、配色、中文名称与位置和功能说明。网页版本进一步简化部分大型网格，并按解剖层级分包。详见[转换程序](src/pack.cjs)和[分包程序](src/pack-web.cjs)。
 
 上游作者和机构未为本项目背书。结构层次和颜色经过简化，图谱用于解剖学习。

@@ -1,6 +1,7 @@
-# GitHub Pages serves the checked-in offline viewer from the root of main.
+# GitHub Pages serves the checked-in online viewer and assets from the root of main.
 exclude:
   - src
+  - dist
   - docs
   - tests
   - node_modules

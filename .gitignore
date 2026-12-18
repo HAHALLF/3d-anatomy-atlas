@@ -10,3 +10,4 @@ node_modules/
 /lumbar-reference.png
 .env
 .env.*
+dist/

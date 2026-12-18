@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict')
-const { readFileSync } = require('node:fs')
+const { createHash } = require('node:crypto')
+const { readFileSync, readdirSync } = require('node:fs')
 const { join } = require('node:path')
 const { test } = require('node:test')
 const { gunzipSync } = require('node:zlib')
@@ -74,7 +75,8 @@ function checkMetadata() {
   }
 }
 
-function checkStream(data) {
+function checkStream(data, rows = meta) {
+  const boxes = []
   let offset = 0
 
   // pack.cjs stores signed 32-bit deltas as ZigZag-encoded varints.
@@ -89,9 +91,18 @@ function checkStream(data) {
     }
   }
 
-  for (const [key, , , vertices, indices] of meta) {
+  for (const [key, , , vertices, indices] of rows) {
     // Three coordinate streams, then one shading byte and one tissue byte per vertex.
-    for (let i = 0; i < 3 * vertices; i++) delta(key)
+    const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
+    for (let c = 0; c < 3; c++) {
+      let v = 0
+      for (let i = 0; i < vertices; i++) {
+        v += delta(key)
+        box[c] = Math.min(box[c], v)
+        box[c + 3] = Math.max(box[c + 3], v)
+      }
+    }
+    boxes.push(box)
     assert.ok(offset + 2 * vertices <= data.length, `${key}: truncated vertex attributes`)
     offset += vertices
     for (let i = 0; i < vertices; i++) {
@@ -105,6 +116,7 @@ function checkStream(data) {
     }
   }
   assert.equal(offset, data.length, 'Unexpected trailing geometry data')
+  return boxes
 }
 
 test('geometry, sides and descriptions match the viewer data format', () => {
@@ -113,4 +125,58 @@ test('geometry, sides and descriptions match the viewer data format', () => {
   const compressed = Buffer.from(bytes, 'base64')
   assert.ok(compressed.toString('base64') === bytes, 'Invalid base64 geometry payload')
   checkStream(gunzipSync(compressed))
+})
+
+test('published chunks cover all sides, layers and exact source bounds', () => {
+  const { source, boxes, chunks } = require('../assets/manifest.json')
+  const sha = (data) => createHash('sha256').update(data).digest('hex')
+  const read = (file) => readFileSync(join(__dirname, '..', file))
+  assert.equal(source.geometrySha256, sha(read('src/geometry.json')))
+  assert.equal(source.descriptionsSha256, sha(read('src/descriptions.json')))
+  assert.equal(meta.length, 748)
+  assert.deepEqual(boxes, checkStream(gunzipSync(Buffer.from(bytes, 'base64'))))
+  assert.deepEqual(Object.keys(chunks).sort(), ['extra', 'inner', 'shell'])
+  assert.deepEqual(
+    readdirSync(join(__dirname, '../assets'))
+      .filter((name) => /^geo-.*\.bin$/.test(name))
+      .sort(),
+    Object.values(chunks)
+      .map((c) => c.file.slice(7))
+      .sort(),
+  )
+  const seen = new Set(),
+    sides = new Set()
+  for (const [name, c] of Object.entries(chunks)) {
+    assert.equal(c.rows.length, { shell: 236, inner: 156, extra: 356 }[name])
+    assert.equal(c.file, 'assets/geo-' + name + '.' + c.compressedSha256.slice(0, 8) + '.bin')
+    const compressed = read(c.file),
+      raw = gunzipSync(compressed)
+    assert.equal(compressed.length, c.compressedBytes)
+    assert.equal(raw.length, c.rawBytes)
+    assert.equal(sha(compressed), c.compressedSha256)
+    assert.equal(sha(raw), c.rawSha256)
+    const rows = c.rows.map(([i, n, m]) => {
+      assert.ok(Number.isInteger(i) && meta[i] && !seen.has(i), 'invalid or duplicated row ' + i)
+      seen.add(i)
+      const [key, en, side, v, count, pair] = meta[i]
+      assert.ok(Number.isInteger(n) && n > 0 && n <= v)
+      assert.ok(Number.isInteger(m) && m > 0 && m % 3 === 0 && m <= count)
+      if (count <= 15000) assert.deepEqual([n, m], [v, count])
+      assert.equal(name, ['shell', 'inner', 'inner', 'shell', 'extra', 'extra'][descriptions[key][2]])
+      for (const s of pair ? [1, -1] : [side]) {
+        assert.ok(!sides.has(key + ':' + s))
+        sides.add(key + ':' + s)
+      }
+      return [key, en, side, n, m, pair]
+    })
+    assert.deepEqual(
+      checkStream(raw, rows),
+      c.rows.map(([i]) => boxes[i]),
+    )
+  }
+  assert.equal(seen.size, meta.length)
+  assert.equal(sides.size, 1373)
+  for (const k of Object.keys(descriptions)) {
+    assert.ok(sides.has(k + ':0') || (sides.has(k + ':1') && sides.has(k + ':-1')), k)
+  }
 })

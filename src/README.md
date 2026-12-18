@@ -4,14 +4,14 @@
 
 ## 普通构建
 
-从仓库根目录运行 `npm ci` 和 `npm run build`。构建脚本把 Three.js 的渲染模块、网页脚本、标注、压缩网格与许可说明嵌入模板，写出独立的 `index.html`。已安装依赖后，构建过程不需要联网。
+从仓库根目录运行 `npm ci` 和 `npm run build`。构建脚本核对模型和标注的 SHA-256、分包压缩前后的指纹、大小和行号，再将渲染代码、动作、标注、包围盒和分包索引嵌入 `index.html`。运行 `npm run preview` 后在 [本地预览](http://127.0.0.1:4173/3d-anatomy-atlas/) 查看。运行 `npm run build:offline` 会将三个压缩包嵌入 `dist/3d-anatomy-atlas-offline.html`，可直接通过文件打开。已安装依赖后，构建过程不需要联网。
 
 | 修改目标 | 文件 |
 | --- | --- |
 | 中文名、所属区域、层级、位置或功能说明 | [descriptions.json](descriptions.json) |
 | 搜索别名、镜头预设、图层可见性、点选和标注 | [app.js](app.js) |
 | 全身动作、解剖结构编号、步骤和资料链接 | [exercises/](exercises/) |
-| 动作面板与插图 | [stretches.js](stretches.js)、[stretches.css](stretches.css)、[illustrations/](illustrations/) |
+| 动作面板与 3D 动画 | [stretches.js](stretches.js)、[stretches.css](stretches.css)、[animations/](animations/) |
 | 布局、样式、说明弹窗 | [atlas.html](atlas.html) |
 | 浏览器依赖与单文件打包 | [build.cjs](build.cjs) |
 
@@ -22,11 +22,11 @@
 `#exercises` 打开全身目录。`#stretch` 和 `#strength` 保留肩背部的入口。用 `#stretch/neck-flexion` 或 `#strength/foot-towel-curl` 可直接打开指定动作。
 
 - 每个动作的 `id` 在所有分区间唯一。`type` 为 `stretch` 或 `strength`，`region` 按动作部位分类。膝部动作可关联跨膝关节的大腿或小腿肌肉。`muscles` 列出重点观察的肌肉，`secondary` 可列出协同肌肉。多个动作可以对应同一块肌肉。翻页时默认选中第一项，从肌肉详情进入则优先保留当前选中项。
-- 图示默认以人体自身的右侧为例。单侧动作选左侧时会水平翻转图形，文案中的 `{同}` 和 `{对}` 分别替换为选中侧和对侧。双侧动作设置 `bilateral` 为 true，左右交替的动作可指定 `sideLabel`。
-- 自绘图在 [illustrations/](illustrations/) 下的 SVG 文件中提供 `pose-<id>-start`、`pose-<id>-end` 两组图形。三步图在中间增加 `pose-<id>-middle`。使用统一的 180 × 162 坐标范围，尽量复用固定的身体和器械部件，保持各步的视角及比例一致。可参考[鸟狗式](illustrations/bird-dog.svg)。
-- 外部插图保留 Workout Guide 的 512 × 512 单色 SVG，路径为 `illustrations/workout-guide/<id>/frame-<编号>.svg`。按实际示范顺序填写 `frames`，其长度应与 `poses` 一致。构建时仅取矢量路径，由页面控制颜色。引用含 Everkinetic 原图的动作时，在 [sources.json](illustrations/workout-guide/sources.json) 中保留对应链接。
-- 横向动作可用 `insetY` 指定从原始画框的上下各收去多少单位的空白。各帧共用同一画框，需检查每一帧的边界，给指尖、脚尖和方向箭头留出余量。
-- 新增 JSON 或 SVG 文件时，在 [build.cjs](build.cjs) 登记文件名。新增动作请核对姿势、视角、侧别及参考资料，保留[插图署名和改动说明](../ATTRIBUTION.md)，再运行构建和浏览器测试。
+- 动画默认以人体自身的右侧为例。单侧动作选左侧时会沿矢状面反射关节、道具与相机，文案中的 `{同}` 和 `{对}` 分别替换为选中侧和对侧。双侧动作设置 `bilateral` 为 true，左右交替的动作可指定 `sideLabel`。
+- 在 [animations/](animations/) 中按全身、手或足选择对应的 `specs-*.js`。每项定义相机、时长、预览时刻、阶段跳转点、肌群区域、器械和姿态函数。`phaseTimes` 与动作的 `poses` 一一对应。
+- `math.js` 使用厘米、Y 轴向上、面向 +Z，人体右侧为 −X。可在 Node 中使用 `evaluateExercise(spec, t, side)` 采样，归一化时间从 0 到 1，右侧传 1，左侧传 −1。渲染器和测试共用同一份关节及道具数据。
+- `rigs.js` 复用场景资源。`player.js` 管理详情和缩略图共享的渲染器、播放和轨道视角。调试时可用 `window.exercisePlayer.getState()` 查看当前状态。
+- 新增动作请同步更新目录数量校验，核对姿势、接触点、视角、侧别及参考资料，再运行构建和浏览器测试。
 
 ## 结构编号和分层
 
@@ -47,6 +47,12 @@
 
 将 `bytes` 从 Base64 解码后用 gzip 解压，按元数据顺序读取每个网格的三个坐标流、明暗值、组织类型和三角形索引。坐标以 1/32 毫米为单位。坐标和索引采用差分编码，再用 ZigZag 和变长整数存储。可对照[数据测试](../tests/geometry.test.cjs)理解解码过程。
 
+## 在线分包
+
+修改 `geometry.json` 或 `descriptions.json` 后，运行 `npm run pack:web`，再重新构建页面。预处理脚本 [pack-web.cjs](pack-web.cjs) 按标注层级把 0、3 层放入 shell，1、2 层放入 inner，4、5 层放入 extra。三角面数超过 5,000 的网格在锁定边界、组织交界与极值后尝试减面，未通过检查的网格保留原始几何。
+
+[manifest.json](../assets/manifest.json) 中的 `boxes` 按原始行号保存减面前的六个整数极值，单位为 1/32 毫米。各包 `rows` 记录原始行号、新顶点数和索引数。浏览器据此先创建逻辑结构，再解压并按帧解码相应的 `.bin`。发布时需同时包含 `index.html`、清单和当前三个带内容哈希的分包。普通构建和 CI 直接复用分包，避免不同 Node 版本重新压缩产生字节差异。
+
 ## 可选操作 · 从上游模型重新生成网格
 
 普通标注与界面修改不涉及这一步。重建网格会覆盖 `src/geometry.json`。
@@ -57,6 +63,7 @@
 
 ```sh
 npm run pack:models -- /path/to/anatomy-digital-models-v1.0-full-glb/models
+npm run pack:web
 npm run build
 npm run check
 npm run test:browser

@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
     <title>3D Anatomy Atlas · 人体解剖图谱</title>
     <style>
       * {
@@ -28,7 +29,7 @@
         background: white;
       }
       button,
-      input {
+      input[type='search'] {
         font: inherit;
         color: inherit;
       }
@@ -49,7 +50,7 @@
         background: #eaf1f1;
       }
       button:focus-visible,
-      input:focus-visible {
+      input[type='search']:focus-visible {
         outline: 2px solid #009585;
         outline-offset: -2px;
       }
@@ -113,7 +114,7 @@
         touch-action: none;
         user-select: none;
       }
-      canvas {
+      #field canvas {
         display: block;
         width: 100%;
         height: 100%;
@@ -122,8 +123,28 @@
       #status {
         position: absolute;
         inset: 40% 10% auto;
+        z-index: 1;
+        pointer-events: none;
         text-align: center;
         color: var(--sub);
+      }
+      #status.compact {
+        inset: 4px auto auto 50%;
+        transform: translateX(-50%);
+        background: #ffffffeb;
+        border-radius: 12px;
+        padding: 3px 10px;
+        font-size: 12px;
+        width: max-content;
+        max-width: 95%;
+      }
+      #status.instructions,
+      #status button {
+        pointer-events: auto;
+      }
+      #status button {
+        color: var(--teal);
+        text-decoration: underline;
       }
       #labels,
       #leaders {
@@ -351,7 +372,7 @@
         width: 16px;
         height: 16px;
       }
-      input {
+      input[type='search'] {
         width: 100%;
         height: 36px;
         border-radius: 8px;
@@ -829,7 +850,7 @@
     <main>
       <section id="stage">
         <div id="field">
-          <div id="status">正在载入全身模型…</div>
+          <div id="status" role="status">正在载入全身模型…</div>
           <svg id="leaders"></svg>
           <div id="labels"></div>
           <div id="tip"></div>
@@ -890,7 +911,7 @@
               </button>
             </div>
             <button id="exercise-model" aria-pressed="false">看模型</button>
-            <button id="stretch-close" aria-label="关闭动作图示" title="返回结构详情">
+            <button id="stretch-close" aria-label="关闭动作动画" title="返回结构详情">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" /></svg>
             </button>
           </div>
@@ -925,20 +946,31 @@
               </div>
               <span id="stretch-both" hidden>双侧同步</span>
             </div>
-            <button id="stretch-zoom" aria-label="放大查看动作图示" aria-haspopup="dialog">
-              <span id="stretch-figure" class="pose-row"></span>
-              <span class="stretch-key">
-                <span id="stretch-view"></span>
-                <span id="stretch-zone" class="zone">牵拉区域</span>
-                <span class="enlarge">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="10" cy="10" r="6.5" />
-                    <path d="M15 15l6 6M10 7v6M7 10h6" />
-                  </svg>
-                  放大
-                </span>
-              </span>
-            </button>
+
+            <div id="stretch-stage-wrap">
+              <div id="exercise-player">
+                <div id="stretch-figure"></div>
+                <div class="stretch-key">
+                  <span id="stretch-view"></span>
+                  <span id="stretch-zone" class="zone"></span>
+                </div>
+                <div id="anim-phases" role="group" aria-label="跳转到动作阶段"></div>
+                <div id="anim-controls">
+                  <button id="anim-play">暂停</button>
+                  <input
+                    id="anim-scrub"
+                    type="range"
+                    aria-label="动画进度"
+                    min="0"
+                    max="1000"
+                    value="0"
+                  />
+                  <button id="anim-speed" aria-label="切换倍速">1×</button>
+                  <button id="anim-reset">复位</button>
+                  <button id="stretch-zoom" aria-label="放大动画" aria-haspopup="dialog">放大</button>
+                </div>
+              </div>
+            </div>
             <div id="exercise-targets" role="group" aria-label="点选肌肉，在模型中查看"></div>
             <ol id="stretch-steps"></ol>
             <div class="stretch-time">
@@ -956,29 +988,6 @@
             <div class="stretch-ref">
               动作参考　
               <a id="stretch-source" target="_blank" rel="noopener noreferrer"></a>
-              <div id="exercise-credit">
-                图示　
-                <a id="exercise-original" target="_blank" rel="noopener noreferrer">Bryl Lim</a>
-                <span id="exercise-upstream">
-                  ·
-                  <a
-                    id="exercise-origin-link"
-                    href="https://github.com/everkinetic/data"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Everkinetic
-                  </a>
-                </span>
-                ·
-                <a
-                  href="https://creativecommons.org/licenses/by-sa/4.0/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  CC BY-SA 4.0
-                </a>
-              </div>
             </div>
           </div>
           <div class="stretch-nav">
@@ -1001,7 +1010,7 @@
         </dialog>
       </aside>
     </main>
-    <!-- stretch illustrations -->
+
     <dialog id="stretch-large" aria-labelledby="stretch-large-title">
       <div class="stretch-head">
         <h3 id="stretch-large-title"></h3>
@@ -1009,14 +1018,15 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" /></svg>
         </button>
       </div>
-      <div id="stretch-expanded" class="pose-row"></div>
+      <div id="stretch-expanded"></div>
       <p id="stretch-large-tip"></p>
     </dialog>
     <dialog id="help">
       <button onclick="this.parentElement.close()">关闭 ✕</button>
       <h3>探索人体</h3>
       <p>
-        点「动作库」按部位查找拉伸、活动与力量训练，也可以从肌肉详情进入「相关动作」。膝部动作会显示控制膝关节的大腿肌肉。点击动作图放大，点击肌肉名称切换模型层次。手机上点「看模型」可旋转查看，再点「看图示」返回。青绿色表示重点观察的肌肉，蓝色表示其他参与肌肉。部分肌肉在不同深度，可能被遮挡。左右以人体自身为准。图示仅供学习，不能依据疼痛部位判断适合的动作。
+        点「动作库」按部位查找拉伸、活动与力量训练，也可以从肌肉详情进入「相关动作」。膝部动作会显示控制膝关节的大腿肌肉。拖动动画可旋转
+        360°，用滚轮或双指缩放，双击复位。可暂停、调速、跳到指定阶段或放大查看，点击肌肉名称切换模型层次。手机上点「看模型」可旋转查看，再点「看动画」返回。青绿色表示重点观察的肌肉，蓝色表示其他参与肌肉。部分肌肉在不同深度，可能被遮挡。左右以人体自身为准。动画仅供学习，不能依据疼痛部位判断适合的动作。
       </p>
       <p>
         左键拖动旋转，滚轮缩放，右键拖动平移。触屏用一指旋转、双指缩放或移动。双击结构可放大，按 Esc
@@ -1043,15 +1053,8 @@
       </p>
       <h3>模型与资料</h3>
       <p>
-        动作图由本项目绘制，部分引自
-        <a href="https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389">
-          Workout Guide
-        </a>
-        （© 2026 Bryl Lim，部分动作含
-        <a href="https://github.com/everkinetic/data">Everkinetic</a>
-        的改编图）。图谱调整了配色、帧序、标注和左右朝向，图示按
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-        共享。
+        58 个动作使用原创 3D 动画，按 MIT 许可开放。各动作的中文说明按 CC BY-SA 4.0
+        共享，参考来源见动作步骤下方。
       </p>
       <p>
         <a href="https://github.com/HAHALLF/3d-anatomy-atlas">3D Anatomy Atlas 源码</a>

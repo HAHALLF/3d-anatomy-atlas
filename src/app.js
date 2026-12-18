@@ -70,6 +70,7 @@ uniform float state;
 uniform float angle;
 uniform bool isBone;
 uniform bool picking;
+uniform bool fastMode;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 u){
  vec2 i=floor(u),f=fract(u);f=f*f*(3.-2.*f);
@@ -86,11 +87,13 @@ void main(){
  float l=.68+.39*diff+.15*fill;
  vec3 col=base;float fiber=0.;
  if(!isBone){
+  if(!fastMode){
   float u=P.x*cos(angle)+P.y*sin(angle);
   float v=-P.x*sin(angle)+P.y*cos(angle)+.19*P.z;
   v+=.8*sin(u*.033+v*.022)+.6*noise(vec2(u*.035,v*.12));
   float f=(noise(vec2(u*.026,v*1.34))-.5)*.19+(noise(vec2(u*.019,v*.34))-.5)*.12;
   fiber=f*(1.-smoothstep(.6,2.,fwidth(v)));
+  }
   col=mix(base,vec3(.974,.837,.742),smoothstep(.1,.98,tissue)*.84);
  }else col=mix(base,vec3(.76,.82,.82),smoothstep(.1,1.95,tissue));
  if(state>2.5)col=mix(vec3(.22,.48,.80),vec3(.62,.78,.95),.62*min(1.,tissue));
@@ -102,14 +105,14 @@ void main(){
  gl_FragColor=vec4(c,1.);
 }`
 async function boot() {
-  const { meta, text, bytes, exercises } = JSON.parse($('contents').textContent)
-  const raw = atob(bytes),
-    binary = new Uint8Array(raw.length)
-  for (let i = 0; i < raw.length; i++) binary[i] = raw.charCodeAt(i)
+  const { meta, text, boxes, chunks, inline, exercises } = JSON.parse($('contents').textContent)
   $('contents').remove()
-  const buffer = await new Response(
-    new Blob([binary]).stream().pipeThrough(new DecompressionStream('gzip')),
-  ).arrayBuffer()
+  if (location.protocol === 'file:' && !inline) {
+    $('status').innerHTML =
+      '请访问<a href="https://hahallf.github.io/3d-anatomy-atlas/">在线图谱（GitHub Pages）</a>，或运行 npm run preview 预览。离线使用请运行 npm run build:offline，再打开 dist/3d-anatomy-atlas-offline.html。'
+    $('status').classList.add('instructions')
+    return
+  }
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 5800)
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true })
@@ -119,7 +122,12 @@ async function boot() {
   const parts = [],
     center = new T.Vector3(),
     idTarget = new T.WebGLRenderTarget(1, 1, { depthBuffer: true })
-  let ofs = 0,
+  const mobile = matchMedia('(max-width: 830px), (pointer: coarse)')
+  let pw,
+    ph,
+    dpr,
+    pixels,
+    starting = true,
     zoom = 1,
     yaw = Math.PI,
     pitch = 0,
@@ -368,48 +376,30 @@ async function boot() {
     if (level === LIG) return p.l === 3 || p.l === LIG
     return level === 4 ? (p.l === 4 && !cover(p)) || p.l === 3 : p.l >= level && p.l <= 3
   }
-  const data = new Uint8Array(buffer)
-  function delta() {
-    let n = 0,
-      s = 0,
-      v
-    do {
-      v = data[ofs++]
-      n |= (v & 127) << s
-      s += 7
-    } while (v & 128)
-    return (n >>> 1) ^ -(n & 1)
-  }
-  const picking = { value: false }
+  const picking = { value: false },
+    fastMode = { value: false }
   const aliases = {
     m20: 'Upper trapezius',
     m330: 'Middle trapezius',
     m48: 'Lower trapezius',
     m25: 'Buccinator',
   }
-  for (const [k, en, side0, n, m, pair] of meta) {
-    const pos = new Float32Array(3 * n),
-      occ = new Float32Array(n),
-      kind = new Float32Array(n)
-    for (let c = 0; c < 3; c++) {
-      let t = 0
-      for (let j = c; j < n * 3; j += 3) pos[j] = (t += delta()) / 32
-    }
-    for (let j = 0; j < n; j++) occ[j] = data[ofs++] / 255
-    for (let j = 0; j < n; j++) kind[j] = data[ofs++]
-    const ix = new Uint16Array(m)
-    let prev = 0
-    for (let i = 0; i < m; i++) ix[i] = prev += delta()
-    const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.BufferAttribute(pos, 3))
-    g.setAttribute('occ', new T.BufferAttribute(occ, 1))
-    g.setAttribute('kind', new T.BufferAttribute(kind, 1))
-    g.setIndex(new T.BufferAttribute(ix, 1))
-    g.computeVertexNormals()
-    g.computeBoundingBox()
-    g.computeBoundingSphere()
-    for (const s of pair ? [1, -1] : [side0]) {
-      const [cn, r, l, location, action] = text[k]
+  // Stable IDs, search and camera framing must never depend on download order.
+  const owners = []
+  const loads = {}
+  for (const [name, chunk] of Object.entries(chunks)) {
+    loads[name] = { status: 'idle', promise: null }
+    for (const [index] of chunk.rows) owners[index] = name
+  }
+  const byRow = meta.map(([k, en, side0, , , pair], index) => {
+    const [cn, r, l, location, action] = text[k]
+    const [x, y, z, X, Y, Z] = boxes[index]
+    return (pair ? [1, -1] : [side0]).map((s) => {
+      const flip = pair && s === -1 ? -1 : 1
+      const box = new T.Box3(
+        new T.Vector3(flip === 1 ? x : -X, y, z).multiplyScalar(1 / 32),
+        new T.Vector3(flip === 1 ? X : -x, Y, Z).multiplyScalar(1 / 32),
+      )
       const p = {
         k,
         l,
@@ -420,42 +410,27 @@ async function boot() {
         action,
         en: aliases[k] || en.replace(/^[(]|[)]$/g, ''),
         id: parts.length + 1,
+        flip,
+        box,
+        mid: box.getCenter(new T.Vector3()),
+        length: box.getSize(new T.Vector3()).length(),
+        chunk: owners[index],
+        ready: false,
+        state: 0,
+        visible: false,
+        mesh: null,
+        u: null,
       }
-      const flip = pair && s === -1 ? -1 : 1
-      const uniforms = {
-        state: { value: 0 },
-        base: { value: new T.Color().setStyle(colorOf(p)).convertLinearToSRGB() },
-        angle: { value: ((customAngles[k] ?? 85) * (s * flip || 1) * Math.PI) / 180 },
-        isBone: { value: l >= 3 },
-        picking,
-        code: { value: new T.Vector3((p.id & 255) / 255, (p.id >> 8) / 255, 0) },
-      }
-      p.mesh = new T.Mesh(
-        g,
-        new T.ShaderMaterial({
-          uniforms,
-          vertexShader: vShader,
-          fragmentShader: fShader,
-          side: T.DoubleSide,
-        }),
-      )
-      p.mesh.scale.x = flip
-      p.mesh.updateMatrix()
-      p.mesh.matrixAutoUpdate = false
-      p.box = g.boundingBox.clone().applyMatrix4(p.mesh.matrix)
-      p.mid = p.box.getCenter(new T.Vector3())
-      p.u = uniforms
-      p.length = p.box.getSize(new T.Vector3()).length()
-      scene.add(p.mesh)
       parts.push(p)
-    }
-  }
-  if (ofs !== buffer.byteLength) throw Error('模型长度不匹配')
-  const find = (k, s = side) => parts.find((p) => p.k === k && (!p.s || p.s === s))
+      return p
+    })
+  })
+  const find = (k, s = side) =>
+    parts.find((p) => p.k === k && p.s === s) || parts.find((p) => p.k === k && !p.s)
   active = find('m251')
   // Silhouette through occluding anatomy, without affecting hit tests.
   const ghost = new T.Mesh(
-    active.mesh.geometry,
+    new T.BufferGeometry(),
     new T.MeshBasicMaterial({
       color: 0x08af97,
       transparent: true,
@@ -467,9 +442,250 @@ async function boot() {
       polygonOffsetUnits: -2,
     }),
   )
+  ghost.visible = false
   ghost.renderOrder = 10
   scene.add(ghost)
-  $('status').remove()
+  function setState(p, state) {
+    p.state = state
+    if (p.ready) p.u.state.value = state
+  }
+  function syncGhost() {
+    ghost.visible = active.ready && !solo
+    if (ghost.visible) {
+      ghost.geometry = active.mesh.geometry
+      ghost.scale.x = active.flip
+    }
+  }
+  function createMesh(p, g) {
+    const uniforms = {
+      state: { value: p.state },
+      base: { value: new T.Color().setStyle(colorOf(p)).convertLinearToSRGB() },
+      angle: { value: ((customAngles[p.k] ?? 85) * (p.s * p.flip || 1) * Math.PI) / 180 },
+      isBone: { value: p.l >= 3 },
+      picking,
+      fastMode,
+      code: { value: new T.Vector3((p.id & 255) / 255, (p.id >> 8) / 255, 0) },
+    }
+    const mesh = new T.Mesh(
+      g,
+      new T.ShaderMaterial({
+        uniforms,
+        vertexShader: vShader,
+        fragmentShader: fShader,
+        side: T.DoubleSide,
+      }),
+    )
+    mesh.scale.x = p.flip
+    mesh.updateMatrix()
+    mesh.matrixAutoUpdate = false
+    return mesh
+  }
+
+  async function unpack(name, priority) {
+    const chunk = chunks[name]
+    let binary
+    if (inline && Uint8Array.fromBase64) binary = Uint8Array.fromBase64(inline[name])
+    else {
+      const url = inline ? 'data:application/octet-stream;base64,' + inline[name] : chunk.file
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 30000)
+      try {
+        const response = await fetch(url, { signal: controller.signal, priority })
+        if (!response.ok || !response.body) throw Error('HTTP ' + response.status)
+        binary = new Uint8Array(await response.arrayBuffer())
+      } finally {
+        clearTimeout(timeout)
+      }
+    }
+    // Some proxies transparently expand gzip despite the binary extension.
+    if (binary[0] === 31 && binary[1] === 139) {
+      if (binary.length !== chunk.compressedBytes) throw Error('压缩数据长度不匹配')
+      if (!window.DecompressionStream) throw Error('请升级浏览器以支持 gzip 解压')
+      const stream = new Blob([binary]).stream().pipeThrough(new DecompressionStream('gzip'))
+      binary = new Uint8Array(await new Response(stream).arrayBuffer())
+    }
+    if (binary.length !== chunk.rawBytes) throw Error('模型长度不匹配')
+    if (crypto.subtle) {
+      const digest = await crypto.subtle.digest('SHA-256', binary)
+      if (
+        Array.from(new Uint8Array(digest), (v) => v.toString(16).padStart(2, '0')).join('') !==
+        chunk.rawSha256
+      )
+        throw Error('模型校验失败')
+    }
+    return binary
+  }
+
+  // All concurrent chunks share one frame budget. Yield between complete geometries.
+  const queue = []
+  function decodeFrame() {
+    const end = performance.now() + 5
+    do {
+      const job = queue[0]
+      try {
+        const result = job.rows.next()
+        if (result.done) {
+          queue.shift()
+          job.resolve(result.value)
+        }
+      } catch (error) {
+        queue.shift()
+        job.reject(error)
+      }
+    } while (queue.length && performance.now() < end)
+    if (queue.length) requestAnimationFrame(decodeFrame)
+  }
+  function* decode(name, data) {
+    let ofs = 0
+    function delta() {
+      let n = 0
+      for (let s = 0; s <= 28; s += 7) {
+        const v = data[ofs++]
+        if (v === undefined || (s === 28 && v > 15)) throw Error('无效的模型编码')
+        n |= (v & 127) << s
+        if (v < 128) return (n >>> 1) ^ -(n & 1)
+      }
+    }
+    const pending = []
+    for (const [index, n, m] of chunks[name].rows) {
+      const pos = new Float32Array(n * 3)
+      for (let c = 0; c < 3; c++) {
+        let t = 0
+        for (let j = c; j < n * 3; j += 3) pos[j] = (t += delta()) / 32
+      }
+      const occ = data.slice(ofs, ofs + n),
+        kind = data.slice(ofs + n, ofs + 2 * n)
+      ofs += 2 * n
+      for (let i = 0; i < n; i++) if (kind[i] > 2) throw Error('无效组织类型')
+      const ix = new Uint16Array(m)
+      let prev = 0
+      for (let i = 0; i < m; i++) {
+        prev += delta()
+        if (prev < 0 || prev >= n) throw Error('模型索引越界')
+        ix[i] = prev
+      }
+      const g = new T.BufferGeometry()
+      g.setAttribute('position', new T.BufferAttribute(pos, 3))
+      g.setAttribute('occ', new T.BufferAttribute(occ, 1, true))
+      g.setAttribute('kind', new T.BufferAttribute(kind, 1))
+      g.setIndex(new T.BufferAttribute(ix, 1))
+      g.computeVertexNormals()
+      g.boundingBox = byRow[index][0].box
+      g.computeBoundingSphere()
+      for (const p of byRow[index]) pending.push([p, createMesh(p, g)])
+      yield
+    }
+    if (ofs !== data.length) throw Error('模型长度不匹配')
+    return pending
+  }
+  function load(name, priority) {
+    const slot = loads[name]
+    if (slot.promise) return slot.promise
+    if (slot.status === 'ready') return
+    slot.status = 'loading'
+    slot.promise = unpack(name, priority)
+      .then(
+        (data) =>
+          new Promise((resolve, reject) => {
+            queue.push({ rows: decode(name, data), resolve, reject })
+            if (queue.length === 1) requestAnimationFrame(decodeFrame)
+          }),
+      )
+      .then((pending) => {
+        // Commit atomically using the latest selection and visibility, never a saved camera.
+        for (const [p, mesh] of pending) {
+          p.mesh = mesh
+          p.u = mesh.material.uniforms
+          p.u.state.value = p.state
+          mesh.visible = p.visible
+          p.ready = true
+          scene.add(mesh)
+        }
+        if (inline) delete inline[name]
+        slot.status = 'ready'
+        syncGhost()
+        if (pending.some(([p]) => p.visible)) invalidate()
+      })
+      .catch((error) => {
+        slot.status = 'error'
+        console.warn('模型加载失败', name, error)
+      })
+      .finally(() => {
+        slot.promise = null
+        updateLoads()
+      })
+    return slot.promise
+  }
+  let shellDrawn = false,
+    loadScheduled = false,
+    catalogOnly = false
+  function requiredChunks() {
+    const required = new Map()
+    if (catalogOnly && stretchPanel.browsing()) return required
+    const move = stretchPanel.movement()
+    for (const p of parts) {
+      if (p.ready) continue
+      const target = move && (move.muscles.includes(p.k) || move.secondary?.includes(p.k))
+      // p.visible reflects included(), solo and explicit visibility overrides.
+      if (!p.visible && p !== active && !shown.has(p) && !target) continue
+      const background =
+        region === '全身' &&
+        level === 0 &&
+        !move &&
+        p.chunk === 'inner' &&
+        active.chunk !== 'inner' &&
+        !shown.has(p)
+      if (background && !shellDrawn) continue
+      if (!required.has(p.chunk) || !background) required.set(p.chunk, background ? 'low' : 'high')
+    }
+    return required
+  }
+  function scheduleLoads() {
+    if (loadScheduled) return
+    loadScheduled = true
+    queueMicrotask(() => {
+      loadScheduled = false
+      updateLoads()
+    })
+  }
+  function updateLoads() {
+    const status = $('status'),
+      required = requiredChunks()
+    status.hidden = !required.size
+    if (!required.size) return
+    const labels = { shell: '核心骨架与浅层肌肉', inner: '中深层肌肉', extra: '韧带与附属结构' }
+    const failed = []
+    for (const [name, priority] of required) {
+      if (loads[name].status === 'idle') load(name, priority)
+      else if (loads[name].status === 'error') failed.push(name)
+    }
+    status.classList.toggle(
+      'compact',
+      parts.some((p) => p.ready && p.visible),
+    )
+    if (!failed.length && [...required.values()].every((priority) => priority === 'low')) {
+      status.hidden = true
+      return
+    }
+    if (failed.length) {
+      status.textContent =
+        failed.map((n) => labels[n]).join('、') +
+        '加载失败。' +
+        (window.DecompressionStream ? '请检查网络。' : '请升级浏览器以支持解压。')
+      btn(
+        status,
+        '重试',
+        () => {
+          for (const n of failed) loads[n].status = 'idle'
+          updateLoads()
+        },
+        '',
+        '重试',
+      )
+    } else
+      status.textContent = '正在载入' + Array.from(required.keys(), (n) => labels[n]).join('、') + '…'
+  }
+
   function updateCam() {
     scale = baseScale() * zoom
     cam.left = -(cam.right = w / (2 * scale))
@@ -502,10 +718,31 @@ async function boot() {
         if (move.muscles.includes(p.k)) state = 2
         else if (move.secondary?.includes(p.k)) state = 3
       }
-      p.u.state.value = state
+      setState(p, state)
     }
-    ghost.material.color.setHex(active.u.state.value === 3 ? 0x478cdb : 0x08af97)
+    ghost.material.color.setHex(active.state === 3 ? 0x478cdb : 0x08af97)
+    if (!parts.some((p) => p.ready && p.visible)) return
     renderer.render(scene, cam)
+    if (!shellDrawn && loads.shell.status === 'ready') {
+      shellDrawn = true
+      // Present and label the shell before a fast local inner download can replace it.
+      const initialTimer = timer
+      requestAnimationFrame(() => {
+        scheduleLoads()
+        if (
+          timer === initialTimer &&
+          showLabels &&
+          !cache &&
+          !fastMode.value &&
+          !destination &&
+          region === '全身' &&
+          level === 0
+        ) {
+          clearTimeout(timer)
+          mapScreen()
+        }
+      })
+    }
   }
   function invalidate() {
     cache = null
@@ -513,38 +750,50 @@ async function boot() {
     $('labels').replaceChildren()
     $('leaders').replaceChildren()
     if (hover) {
-      hover.u.state.value = hover === active ? 2 : 0
+      setState(hover, hover === active ? 2 : 0)
       hover = null
     }
     if (!frame) frame = requestAnimationFrame(draw)
     clearTimeout(timer)
-    timer = setTimeout(mapScreen, 105)
+    if (showLabels) timer = setTimeout(mapScreen, 105)
   }
   function resize() {
-    w = field.clientWidth
-    h = field.clientHeight
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75))
-    renderer.setSize(w, h, false)
-    idTarget.setSize(Math.round(w), Math.round(h))
+    const width = field.clientWidth,
+      height = field.clientHeight
+    const ratio = Math.min(devicePixelRatio, mobile.matches ? 1.5 : 1.75)
+    if (width === w && height === h && ratio === dpr) return
+    w = width
+    h = height
+    dpr = ratio
+    renderer.setDrawingBufferSize(w, h, dpr)
     invalidate()
   }
   function mapScreen() {
-    if (!w || !h) return
+    if (!w || !h || !parts.some((p) => p.visible && p.ready)) return
     if (frame) {
       cancelAnimationFrame(frame)
       draw()
     }
-    const a = new Uint8Array(w * h * 4)
-    picking.value = true
+    const ratio = zoom >= 5 || level === LIG || region === '膝部' ? 1 : 0.5
+    pw = Math.max(1, Math.round(w * ratio))
+    ph = Math.max(1, Math.round(h * ratio))
+    if (idTarget.width !== pw || idTarget.height !== ph || !pixels) {
+      idTarget.setSize(pw, ph)
+      pixels = new Uint8Array(pw * ph * 4)
+    }
     const wasVisible = ghost.visible
-    ghost.visible = false
-    renderer.setRenderTarget(idTarget)
-    renderer.render(scene, cam)
-    renderer.readRenderTargetPixels(idTarget, 0, 0, w, h, a)
-    renderer.setRenderTarget(null)
-    picking.value = false
-    ghost.visible = wasVisible
-    cache = a
+    try {
+      picking.value = true
+      ghost.visible = false
+      renderer.setRenderTarget(idTarget)
+      renderer.render(scene, cam)
+      renderer.readRenderTargetPixels(idTarget, 0, 0, pw, ph, pixels)
+      cache = pixels
+    } finally {
+      picking.value = false
+      ghost.visible = wasVisible
+      renderer.setRenderTarget(null)
+    }
     if (showLabels) placeLabels()
   }
   function pick(x, y) {
@@ -552,11 +801,13 @@ async function boot() {
       clearTimeout(timer)
       mapScreen()
     }
-    return parts[readId(Math.floor(x), Math.floor(y)) - 1]
+    if (!cache) return
+    const px = Math.max(0, Math.min(pw - 1, Math.floor((x * pw) / w)))
+    const py = Math.max(0, Math.min(ph - 1, Math.floor((y * ph) / h)))
+    return parts[readId(px, py) - 1]
   }
-
   function readId(x, y) {
-    const offset = 4 * ((h - 1 - y) * w + x)
+    const offset = 4 * ((ph - 1 - y) * pw + x)
     return cache[offset] + 256 * cache[offset + 1]
   }
   const tagText = (p) => (p.l === LIG ? p.cn.replace(/（.*）/, '') : label(p))
@@ -622,8 +873,8 @@ async function boot() {
     nodes.replaceChildren()
     svg.replaceChildren()
     const marks = parts.map((p) => ({ p, x: 0, y: 0, n: 0, d: Infinity }))
-    for (let y = 1; y < h; y += 2)
-      for (let x = 1; x < w; x += 2) {
+    for (let y = 0; y < ph; y++)
+      for (let x = 0; x < pw; x++) {
         let t = marks[readId(x, y) - 1]
         if (t) {
           t.x += x
@@ -636,17 +887,19 @@ async function boot() {
         t.x /= t.n
         t.y /= t.n
       }
-    for (let y = 1; y < h; y += 2)
-      for (let x = 1; x < w; x += 2) {
+    for (let y = 0; y < ph; y++)
+      for (let x = 0; x < pw; x++) {
         let t = marks[readId(x, y) - 1]
         if (!t) continue
         const d = (t.x - x) ** 2 + (t.y - y) ** 2
         if (d < t.d) {
           t.d = d
-          t.ax = x
-          t.ay = y
+          t.ax = ((x + 0.5) * w) / pw
+          t.ay = ((y + 0.5) * h) / ph
         }
       }
+    // Normalize area to the previous one sample per four CSS pixels.
+    for (const t of marks) t.n *= (w * h) / (4 * pw * ph)
     const wide = zoom < 1.6
     const surfaceRank =
       pitch > 0
@@ -726,7 +979,7 @@ async function boot() {
         i = rank.indexOf(p.k)
       t.score =
         (active === p ? 500 : 0) +
-        (p.u.state.value >= 2 ? 130 : 0) +
+        (p.state >= 2 ? 130 : 0) +
         (p.l === level ? 80 : 0) +
         (i < 0 ? 0 : 32 - i) +
         Math.log(t.n) * 1.3 +
@@ -807,6 +1060,13 @@ async function boot() {
   let destination
   function moveTo(angle = yaw, tilt = pitch, at = center.clone(), size = zoom) {
     cancelAnimationFrame(animation)
+    if (starting) {
+      yaw = angle
+      pitch = tilt
+      center.copy(at)
+      zoom = size
+      return
+    }
     destination = { angle, tilt, at, size }
     const y0 = yaw,
       p0 = pitch,
@@ -1036,7 +1296,7 @@ async function boot() {
     sync()
   }
   function toggleHide(p) {
-    if (!p.mesh.visible) {
+    if (!p.visible) {
       hidden.delete(p)
       shown.add(p)
       if (solo) home()
@@ -1270,6 +1530,7 @@ async function boot() {
     currentArea: () => region,
     nameOf: (id) => text[id][0],
     refresh: () => {
+      scheduleLoads()
       const both = !!(stretchPanel.movement()?.bilateral && limbs[region])
       const sole = !!(stretchPanel.movement() && region === '足部')
       if (pairedLimbs === both && footExercise === sole) return invalidate()
@@ -1393,10 +1654,34 @@ async function boot() {
     if (b.classList.contains('eye')) toggleHide(p)
     else select(p, true)
   }
+  let directoryKey,
+    directoryRows = []
   function directory(top) {
-    const sy = top ? 0 : list.scrollTop,
-      q = normalize($('query').value)
+    const q = normalize($('query').value)
     const qs = q.startsWith('左') ? -1 : q.startsWith('右') ? 1 : side
+    const key = JSON.stringify([q, qs, region, level])
+    if (key === directoryKey) {
+      for (const item of directoryRows) {
+        const { p, node } = item
+        if (item.selected !== (p === active)) {
+          item.selected = p === active
+          node.classList.toggle('on', item.selected)
+          node.querySelector('.dot').style.background = item.selected ? '#008779' : colorOf(p)
+        }
+        if (item.visible !== p.visible) {
+          item.visible = p.visible
+          node.classList.toggle('off', !p.visible)
+          const eye = node.querySelector('.eye')
+          eye.title = (p.visible ? '隐藏' : '显示') + p.cn
+          eye.setAttribute('aria-label', eye.title)
+          eye.innerHTML = icon(p.visible ? 'eye' : 'closed')
+        }
+      }
+      if (top) scrollDirectory(q)
+      return
+    }
+    directoryKey = key
+    const sy = top ? 0 : list.scrollTop
     const needle = q.replace(/^[左右]侧?/, '')
     const includedParts = allRows.filter(
       (p) =>
@@ -1419,7 +1704,7 @@ async function boot() {
       if (!rows.length) continue
       blocks.push('<h4>' + titleLayers[l] + '  ·  ' + rows.length + '</h4>')
       for (const p of rows) {
-        const visible = p.mesh.visible
+        const visible = p.visible
         blocks.push(
           '<div data-id="' +
             p.id +
@@ -1445,21 +1730,30 @@ async function boot() {
       }
     }
     list.innerHTML = blocks.join('') || '<div id="empty">没有匹配的结构，试试「肩」或「肋骨」。</div>'
-    list.scrollTop = sy
-    if (top && !q) {
+    directoryRows = Array.from(list.querySelectorAll('.row'), (node) => {
+      const p = parts[Number(node.dataset.id) - 1]
+      return { node, p, visible: p.visible, selected: p === active }
+    })
+    if (top) scrollDirectory(q)
+    else list.scrollTop = sy
+  }
+  function scrollDirectory(q) {
+    list.scrollTop = 0
+    if (!q) {
       const current = list.querySelector('.on')
       if (current && current.offsetTop > list.clientHeight - 25) list.scrollTop = current.offsetTop - 45
     }
   }
   function sync(top = false) {
+    catalogOnly = false
     const a = active
     for (const p of parts) {
-      p.mesh.visible = solo ? p === a : allowed(p)
-      p.u.state.value = p === a ? 2 : 0
+      p.visible = solo ? p === a : allowed(p)
+      if (p.ready) p.mesh.visible = p.visible
+      setState(p, p === a ? 2 : 0)
     }
-    ghost.geometry = a.mesh.geometry
-    ghost.scale.x = a.mesh.scale.x
-    ghost.visible = !solo
+    syncGhost()
+    scheduleLoads()
     const knee = region === '膝部'
     syncViews()
     $('cat').textContent = [
@@ -1525,7 +1819,17 @@ async function boot() {
     return new T.Vector2(e.clientX - rect.left, e.clientY - rect.top)
   }
   canvas.oncontextmenu = (e) => e.preventDefault()
+  let wheelTimer
+  function endGesture() {
+    if (!pointers.size && fastMode.value) {
+      fastMode.value = false
+      invalidate()
+    }
+  }
   canvas.onwheel = (e) => {
+    fastMode.value = true
+    clearTimeout(wheelTimer)
+    wheelTimer = setTimeout(endGesture, 85)
     e.preventDefault()
     let p = point(e)
     adjust(
@@ -1548,11 +1852,16 @@ async function boot() {
     let q = point(e),
       prev = pointers.get(e.pointerId)
     if (!prev) {
-      if (!cache || pointers.size || e.pointerType === 'touch') return
+      if (
+        pointers.size ||
+        e.pointerType === 'touch' ||
+        (!cache && (showLabels || destination || fastMode.value || mobile.matches))
+      )
+        return
       const p = pick(q.x, q.y)
       if (p !== hover) {
-        if (hover && hover !== active) hover.u.state.value = 0
-        if (p && p !== active) p.u.state.value = 1
+        if (hover && hover !== active) setState(hover, 0)
+        if (p && p !== active) setState(p, 1)
         hover = p
         canvas.style.cursor = p ? 'pointer' : 'grab'
         if (!frame) frame = requestAnimationFrame(draw)
@@ -1568,6 +1877,7 @@ async function boot() {
     }
     if (!moved && q.distanceTo(press) < 4) return
     moved = true
+    fastMode.value = true
     const dx = q.x - prev.x,
       dy = q.y - prev.y
     if (pointers.size === 2) {
@@ -1586,6 +1896,7 @@ async function boot() {
   }
   canvas.onpointerup = (e) => {
     pointers.delete(e.pointerId)
+    endGesture()
     canvas.style.cursor = 'grab'
     if (!moved && e.button === 0) {
       let q = point(e)
@@ -1594,12 +1905,13 @@ async function boot() {
   }
   canvas.onpointercancel = (e) => {
     pointers.delete(e.pointerId)
+    endGesture()
     moved = true
   }
   canvas.onpointerleave = () => {
     $('tip').style.display = 'none'
     if (hover && hover !== active) {
-      hover.u.state.value = 0
+      setState(hover, 0)
       hover = null
       if (!frame) frame = requestAnimationFrame(draw)
     }
@@ -1610,18 +1922,17 @@ async function boot() {
     else home()
   }
   document.addEventListener('keydown', (e) => {
-    if ($('help').open || e.target.tagName == 'INPUT') return
-    if (stretchPanel.handleKey(e)) return
+    if ($('help').open || stretchPanel.handleKey(e) || e.target.tagName === 'INPUT') return
     if (e.key === 'Escape' && solo) soloMode()
     if (e.key === '+' || e.key === '=') adjust(1.22)
     if (e.key === '-') adjust(0.82)
   })
   resize()
-  new ResizeObserver(resize).observe(field)
-  sync(true)
   function fromHash() {
     if (location.hash === '#exercises') {
+      if (starting) sync(true)
       stretchPanel.openLibrary('全身')
+      catalogOnly = true
       return
     }
     const movement = location.hash.match(/^#(stretch|strength)(?:\/([a-z-]+))?$/)
@@ -1656,8 +1967,17 @@ async function boot() {
       applyLayer(3, true)
     }
     if (location.hash === '#compare') applyLayer(COMPARE, true)
+    if (starting && !directoryKey) sync(true)
+    else if (!location.hash && !starting) {
+      region = '全身'
+      applyLayer(0, true)
+    }
   }
   fromHash()
+  starting = false
+  new ResizeObserver(resize).observe(field)
+  mobile.addEventListener('change', resize)
+  window.addEventListener('resize', resize)
   window.addEventListener('hashchange', fromHash)
 }
 boot().catch((err) => {

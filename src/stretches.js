@@ -6,6 +6,26 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
   const body = $('stretch-body'),
     list = $('exercise-list'),
     contents = $('exercise-contents')
+  const player = ExerciseAnimation.create(THREE)
+  const widget = $('exercise-player'),
+    slot = $('stretch-stage-wrap')
+  let opener
+  function syncPlayer() {
+    const right = current?.s !== -1
+    const active = panel.open && list.hidden && !panel.classList.contains('model-mode')
+    const captions = move?.poses.map((s) =>
+      s.replaceAll('{同}', right ? '右' : '左').replaceAll('{对}', right ? '左' : '右'),
+    )
+    player.sync(move, move?.bilateral || right ? 1 : -1, active, captions)
+    if (panel.open && !list.hidden) player.thumbnails(list, right ? 1 : -1)
+  }
+  function shrink() {
+    if (large.open) large.close()
+    if (widget.parentElement === slot) return
+    slot.append(widget)
+    syncPlayer()
+    $('stretch-zoom').focus({ preventScroll: true })
+  }
   const mobile = matchMedia('(max-width: 830px)')
   const types = Object.keys(groups)
   const targets = (row) => [...row.muscles, ...(row.secondary || [])]
@@ -57,17 +77,20 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
     if (panel.open) panel.close()
     panel.classList.toggle('model-mode', compact)
     mark(modelButton, compact)
-    modelButton.textContent = compact ? '看图示' : '看模型'
+    modelButton.textContent = compact ? '看动画' : '看模型'
   }
   modelButton.onclick = () => {
     setModelMode(!panel.classList.contains('model-mode'))
     show()
   }
   function close() {
-    if (large.open) large.close()
+    shrink()
     if (panel.open) {
       panel.close()
+      syncPlayer()
       refresh()
+      if (opener?.getClientRects().length) opener.focus()
+      else catalog.focus()
     }
     setModelMode(false)
     catalog.setAttribute('aria-expanded', 'false')
@@ -83,6 +106,7 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
     }
     catalog.setAttribute('aria-expanded', 'true')
     trigger.setAttribute('aria-expanded', 'true')
+    syncPlayer()
     refresh()
   }
   function update(part) {
@@ -110,23 +134,15 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
       if (!browsing) type = move.type
     }
     if (browsing) filterBy(currentArea())
-    if (panel.open) render()
-  }
-  function poseFor(row, i, mirror = false) {
-    const ns = 'http://www.w3.org/2000/svg'
-    const svg = document.createElementNS(ns, 'svg'),
-      use = document.createElementNS(ns, 'use')
-    // Use one crop for the whole sequence so changing posture never changes the scale.
-    const [width, height] = row.frames ? [512, 512] : [180, 162]
-    const inset = row.insetY ?? 0
-    svg.setAttribute('viewBox', [0, inset, width, height - 2 * inset].join(' '))
-    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet')
-    svg.setAttribute('class', row.frames ? 'pose guide-pose' : 'pose')
-    svg.setAttribute('aria-hidden', 'true')
-    use.setAttribute('href', '#' + row.poseIds[i])
-    if (mirror) use.setAttribute('transform', 'translate(' + width + ' 0) scale(-1 1)')
-    svg.append(use)
-    return svg
+    if (panel.open) {
+      render()
+      navigating = true
+      try {
+        refresh()
+      } finally {
+        navigating = false
+      }
+    }
   }
   function renderLibrary() {
     const query = normalized(search.value)
@@ -144,7 +160,10 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
     function add(row) {
       const item = document.createElement('button')
       item.dataset.exercise = row.id
-      item.append(poseFor(row, row.poses.length - 1))
+      const preview = document.createElement('canvas')
+      if (row.bilateral) preview.dataset.bilateral = 'true'
+      preview.setAttribute('aria-hidden', 'true')
+      item.append(preview)
       const info = document.createElement('span'),
         detail = document.createElement('small')
       detail.textContent = row.muscles.map(nameOf).join(' · ')
@@ -206,6 +225,7 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
       }
     }
     list.scrollTop = 0
+    syncPlayer()
   }
   function render() {
     const browsing = !list.hidden
@@ -240,22 +260,8 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
     $('stretch-both').textContent = move.sideLabel || '双侧同步'
     mark($('stretch-right'), right)
     mark($('stretch-left'), !right)
-    $('stretch-view').textContent = move.view + '示意'
-    $('stretch-zone').hidden = !!move.frames
+    $('stretch-view').textContent = '初始视角 · ' + move.view + ' · 拖动旋转 360°'
     $('stretch-zone').textContent = training ? '发力区域' : '相关区域'
-    const figure = $('stretch-figure')
-    figure.replaceChildren()
-    for (const [i, caption] of move.poses.entries()) {
-      const cell = document.createElement('span'),
-        title = document.createElement('span')
-      title.textContent = cue(caption)
-      cell.append(poseFor(move, i, !move.bilateral && !right), title)
-      figure.append(cell)
-    }
-    $('stretch-zoom').setAttribute(
-      'aria-label',
-      ['放大图示', label + current.cn, move.view, ...move.poses.map(cue)].join('，'),
-    )
     const links = $('exercise-targets')
     links.replaceChildren()
     for (const [keys, role] of [
@@ -293,18 +299,10 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
     $('stretch-tip').textContent = move.tip
     $('stretch-source').textContent = move.source + ' ↗'
     $('stretch-source').href = move.url
-    $('exercise-credit').hidden = !move.frames
-    if (move.frames) {
-      $('exercise-original').href =
-        'https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/' +
-        move.id
-      $('exercise-upstream').hidden = !move.upstream
-      if (move.upstream) $('exercise-origin-link').href = move.upstream
-    }
     body.scrollTop = 0
     $('stretch-large-title').textContent = label + current.cn + ' · ' + move.name
-    $('stretch-expanded').replaceChildren(...Array.from(figure.children, (node) => node.cloneNode(true)))
-    $('stretch-large-tip').textContent = move.view + '示意 · ' + cue(move.steps[1]) + move.tip
+    syncPlayer()
+    $('stretch-large-tip').textContent = move.view + ' · ' + cue(move.steps[1]) + move.tip
   }
   function choose(row, key = row.muscles[0]) {
     // Layer presets may temporarily select another muscle. Only render the final selection.
@@ -349,9 +347,12 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
   }
   trigger.onclick = () => {
     if (!move) return
+    opener = trigger
     choose(move, current.k)
   }
   function openLibrary(name) {
+    shrink()
+    opener = catalog
     returnToMove = panel.open && list.hidden
     setModelMode(false)
     filterBy(name)
@@ -370,8 +371,20 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
   $('stretch-next').onclick = () => step(1)
   $('stretch-right').onclick = () => changeSide(1)
   $('stretch-left').onclick = () => changeSide(-1)
-  $('stretch-zoom').onclick = () => large.showModal()
-  $('stretch-shrink').onclick = () => large.close()
+  $('stretch-zoom').onclick = () => {
+    $('stretch-expanded').append(widget)
+    large.showModal()
+    syncPlayer()
+    $('stretch-shrink').focus()
+  }
+  $('stretch-shrink').onclick = shrink
+  large.oncancel = (e) => {
+    e.preventDefault()
+    shrink()
+  }
+  large.onclose = () => {
+    if (!large.open) shrink()
+  }
   panel.oncancel = (e) => {
     e.preventDefault()
     close()
@@ -381,30 +394,35 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
       if (e.target !== dialog) return
       const r = dialog.getBoundingClientRect()
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
-        if (dialog === large) large.close()
+        if (dialog === large) shrink()
         else close()
       }
     })
   }
   mobile.addEventListener('change', () => {
     if (!panel.open) return
-    const zoomed = large.open
     close()
     show()
-    if (zoomed) large.showModal()
   })
   document.addEventListener('fullscreenchange', () => {
+    shrink()
     if (document.fullscreenElement) close()
   })
   function handleKey(e) {
     if (!panel.open) return false
-    if (large.open) return true
+    if (large.open) {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        shrink()
+      }
+      return true
+    }
     if (e.key === 'Escape') {
       e.preventDefault()
       close()
       return true
     }
-    return mobile.matches
+    return mobile.matches || panel.contains(e.target)
   }
   return {
     update,
@@ -412,11 +430,13 @@ function setupExercises(groups, { nameOf, changeSide, selectMuscle, refresh, are
     handleKey,
     openLibrary,
     launch(key, id) {
+      shrink()
+      opener = catalog
       type = key
       setModelMode(false)
-      if (large.open) large.close()
       choose(groups[type].find((row) => row.id === id) || groups[type][0])
     },
+    browsing: () => panel.open && !list.hidden,
     movement: () => (panel.open && list.hidden ? move : null),
   }
 }

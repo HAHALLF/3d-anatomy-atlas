@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Build and test the offline viewer
+    name: Verify progressive and offline viewers
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -23,5 +23,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run check
-      - run: npm run test:browser
+      - name: Check model chunks, animations and online build
+        run: npm run check
+      - name: Test HTTP loading and offline rendering in Chrome
+        run: npm run test:browser

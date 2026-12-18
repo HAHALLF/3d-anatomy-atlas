@@ -1,30 +1,82 @@
-// Build one self-contained viewer. No network or original GLB files are required.
+// Both viewers consume the checked-in chunks without recompression.
+const { createHash } = require('node:crypto')
+const { gunzipSync } = require('node:zlib')
 const fs = require('node:fs')
 const path = require('node:path')
 const esbuild = require('esbuild')
 const { Script } = require('node:vm')
-const { meta, bytes } = require('./geometry.json')
+const { meta } = require('./geometry.json')
 const text = require('./descriptions.json')
-const sources = require('./illustrations/workout-guide/sources.json')
+const animations = require('./animations')
 const exercises = { stretch: [], strength: [] }
 // Keep the original #stretch and #strength entry points on the shoulder examples.
 for (const pack of ['shoulder', 'upper-body', 'hip-thigh', 'arm', 'lower-leg']) {
   for (const move of require('./exercises/' + pack + '.json')) {
     if (!Object.hasOwn(exercises, move.type)) throw Error('Unknown exercise type: ' + move.id)
-    if (Object.hasOwn(sources, move.id)) move.upstream = sources[move.id]
     exercises[move.type].push(move)
   }
 }
 
 const root = path.resolve(__dirname, '..')
 const read = (name) => fs.readFileSync(path.resolve(root, name), 'utf8')
-const output = path.join(root, 'index.html')
+const offline = process.argv.includes('--offline')
+const filename = offline ? 'dist/3d-anatomy-atlas-offline.html' : 'index.html'
+const output = path.join(root, filename)
+const sha = (data) => createHash('sha256').update(data).digest('hex')
+const { source, boxes, chunks } = require('../assets/manifest.json')
+function verify(ok, what) {
+  if (!ok) throw Error('Invalid web geometry: ' + what + '. Run npm run pack:web.')
+}
+for (const name of ['geometry', 'descriptions'])
+  verify(source[name + 'Sha256'] === sha(read('src/' + name + '.json')), name)
+verify(
+  meta.length === 748 &&
+    boxes.length === meta.length &&
+    boxes.every((b) => b.length === 6 && b.every(Number.isSafeInteger)),
+  'boxes',
+)
+const seen = new Set(),
+  inline = offline ? {} : undefined
+verify(Object.keys(chunks).length === 3, 'chunk count')
+for (const name of ['shell', 'inner', 'extra']) {
+  const chunk = chunks[name]
+  verify(
+    chunk &&
+      /^[a-f0-9]{64}$/.test(chunk.compressedSha256) &&
+      chunk.file === 'assets/geo-' + name + '.' + chunk.compressedSha256.slice(0, 8) + '.bin',
+    name,
+  )
+  const bytes = fs.readFileSync(path.join(root, chunk.file))
+  verify(bytes.length === chunk.compressedBytes && sha(bytes) === chunk.compressedSha256, chunk.file)
+  const raw = gunzipSync(bytes)
+  verify(raw.length === chunk.rawBytes && sha(raw) === chunk.rawSha256, 'raw ' + name)
+  if (offline) inline[name] = bytes.toString('base64')
+  for (const [index, n, m] of chunk.rows) {
+    const row = meta[index]
+    verify(
+      Number.isInteger(index) &&
+        row &&
+        !seen.has(index) &&
+        Number.isInteger(n) &&
+        n > 0 &&
+        n <= row[3] &&
+        Number.isInteger(m) &&
+        m > 0 &&
+        m <= row[4] &&
+        m % 3 === 0 &&
+        ['shell', 'inner', 'inner', 'shell', 'extra', 'extra'][text[row[0]][2]] === name,
+      'row ' + index,
+    )
+    seen.add(index)
+  }
+}
+verify(seen.size === meta.length, 'coverage')
 const { outputFiles } = esbuild.buildSync({
   stdin: {
     contents: `export {
       Scene, OrthographicCamera, WebGLRenderer, WebGLRenderTarget, Vector2,
       Vector3, BufferGeometry, BufferAttribute, Color, Mesh, MeshBasicMaterial,
-      GreaterDepth, ShaderMaterial, DoubleSide
+      Box3, GreaterDepth, ShaderMaterial, DoubleSide, SphereGeometry, CylinderGeometry, BoxGeometry, ConeGeometry, MeshLambertMaterial, HemisphereLight, DirectionalLight
     } from 'three'`,
     resolveDir: __dirname,
   },
@@ -39,38 +91,6 @@ for (const [key] of meta) {
   if (text[key]?.length !== 5) throw Error('Missing description for ' + key)
 }
 
-// Only accept the single monochrome path used by the vendored Workout Guide illustrations.
-function workoutFrame(slug, frame) {
-  const file = 'src/illustrations/workout-guide/' + slug + '/frame-' + frame + '.svg'
-  const path = read(file)
-    .trim()
-    .match(
-      /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="512" height="512" viewBox="0 0 512 512"><path fill="#fff" fill-rule="evenodd" d="([A-Za-z, .0-9-]+)"\s*\/><\/svg>$/,
-    )
-  if (!path) throw Error('Unexpected SVG format in ' + file)
-  return (
-    '<path id="pose-' +
-    slug +
-    '-' +
-    frame +
-    '" fill="currentColor" fill-rule="evenodd" d="' +
-    path[1] +
-    '"/>'
-  )
-}
-const drawings = [
-  'stretches',
-  'rotation',
-  'prone-t-raise',
-  'upper-body',
-  'arm',
-  'hip-thigh',
-  'bird-dog',
-  'lower-leg',
-]
-  .map((name) => read('src/illustrations/' + name + '.svg'))
-  .join('\n')
-const frames = []
 const identifiers = new Set()
 for (const [type, moves] of Object.entries(exercises)) {
   if (!moves.length) throw Error('Empty exercise list: ' + type)
@@ -99,29 +119,28 @@ for (const [type, moves] of Object.entries(exercises)) {
     ) {
       throw Error('Invalid exercise target in ' + id)
     }
-    const sequence = move.frames || (poses.length === 3 ? ['start', 'middle', 'end'] : ['start', 'end'])
-    move.poseIds = sequence.map((frame) => 'pose-' + id + '-' + frame)
-    if (move.frames) {
-      if (
-        move.frames.length !== poses.length ||
-        new Set(move.frames).size !== poses.length ||
-        move.frames.some((n) => ![1, 2, 3].includes(n))
-      )
-        throw Error('Invalid frame sequence in ' + id)
-      for (const n of move.frames) frames.push(workoutFrame(id, n))
-    } else {
-      for (const key of move.poseIds) {
-        if (!drawings.includes('id="' + key + '"')) throw Error('Missing illustration ' + key)
-      }
-    }
+    const spec = animations[id]
+    if (
+      !spec ||
+      spec.phaseTimes.length !== poses.length ||
+      !spec.timeline.pose ||
+      !spec.highlight.length ||
+      !spec.camera.span
+    )
+      throw Error('Invalid animation ' + id)
   }
 }
-const illustrations =
-  drawings +
-  '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>' +
-  frames.join('\n') +
-  '</defs></svg>\n'
-const app = read('src/stretches.js') + '\n' + read('src/app.js')
+if (identifiers.size !== 58 || identifiers.size !== Object.keys(animations).length)
+  throw Error('Animation catalog mismatch')
+const player = esbuild.buildSync({
+  entryPoints: [path.join(__dirname, 'animations/player.js')],
+  bundle: true,
+  format: 'iife',
+  globalName: 'ExerciseAnimation',
+  write: false,
+  minify: true,
+}).outputFiles[0].text
+const app = player + '\n' + read('src/stretches.js') + '\n' + read('src/app.js')
 new Script(app, { filename: 'app.js' })
 function license(file) {
   return read(file).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -131,10 +150,9 @@ const slots = {
   __CODE_LICENSE__: license('LICENSE'),
   __LICENSE__: license(path.resolve(require.resolve('three'), '../../LICENSE')),
   __THREE__: outputFiles[0].text,
-  __DATA__: JSON.stringify({ meta, text, bytes, exercises }).replaceAll('<', '\\u003c'),
+  __DATA__: JSON.stringify({ meta, text, boxes, chunks, inline, exercises }).replaceAll('<', '\\u003c'),
   '/* stretch styles */': read('src/stretches.css'),
-  '<!-- stretch illustrations -->': illustrations,
-  __JS__: app,
+  __JS__: esbuild.transformSync(app, { format: 'iife', minify: true, charset: 'utf8' }).code,
 }
 let html = read('src/atlas.html')
 for (const [token, value] of Object.entries(slots)) {
@@ -146,13 +164,14 @@ for (const [token, value] of Object.entries(slots)) {
 }
 
 if (process.argv.includes('--check')) {
-  if (!fs.existsSync(output) || read('index.html') !== html) {
+  if (!fs.existsSync(output) || read(filename) !== html) {
     console.error('index.html is out of date. Run npm run build and commit index.html with the sources.')
     process.exitCode = 1
   } else {
     console.log('index.html matches the source build.')
   }
 } else {
+  if (offline) fs.mkdirSync(path.dirname(output), { recursive: true })
   fs.writeFileSync(output, html)
-  console.log('Built index.html (' + Buffer.byteLength(html) + ' bytes).')
+  console.log('Built ' + filename + ' (' + Buffer.byteLength(html) + ' bytes).')
 }
